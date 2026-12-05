@@ -1,120 +1,173 @@
 /* IBM Plex Sans and IBM Plex Mono fonts */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300..700;1,300..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&display=swap');
 
 @import 'tailwindcss';
 @import './mobile.css';
 
 :root {
-  /* global */
+  /* global semantic aliases */
   --color-primary: var(--color-brand);
-  --color-secondary: var(--color-secondary);
+  --color-secondary: var(--color-brand-secondary);
   --color-background: var(--color-bg);
   --color-text-primary: var(--color-tx);
+  --color-text-muted: var(--color-tx-muted);
   --color-hr-primary: var(--color-hr);
-  --color-selected: var(--color-selected);
-  /* table */
-  --color-run-date: var(--color-run-date);
-  --color-run-table-thead: var(--color-run-table-thead);
-  --color-run-row-hover-background: var(--color-run-row-hover-background);
-  /* activity-card */
-  --color-activity-card: var(--color-activity-card);
-  /* svg */
-  --svg-color-active-cell: var(--svg-color-inactive-cell);
+  --color-selected: var(--color-brand);
   /* fonts */
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-sans:
+    'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Helvetica Neue', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  /* radii */
+  --radius-card: 16px;
+  --radius-control: 10px;
 }
 
-/* 1. System Theme (Base) */
+/* 1. System Theme (Light Base) */
 @media (prefers-color-scheme: light) {
   :root {
-    --color-brand: var(--color-sky-900);
-    --color-secondary: var(--color-sky-800);
-    --color-bg: var(--color-neutral-100);
-    --color-tx: var(--color-sky-900);
-    --color-hr: var(--color-neutral-300);
-    --color-selected: var(--color-sky-900);
-    --color-run-date: var(--color-neutral-800);
-    --color-run-table-thead: var(--color-neutral-800);
-    --color-run-row-hover-background: var(--color-neutral-200);
-    --color-activity-card: var(--color-neutral-300);
-    --svg-color-active-cell: var(--color-neutral-400);
-    --svg-special-color: #d4a574;
-    --svg-special-color2: #c5756b;
-    --font-sans: 'IBM Plex Sans', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
+    --color-brand: #0284c7;
+    --color-brand-secondary: #0369a1;
+    --color-brand-soft: rgba(2, 132, 199, 0.1);
+    --color-brand-contrast: #ffffff;
+    --color-bg: #f4f6f9;
+    --color-surface: #ffffff;
+    --color-surface-elevated: #eef2f7;
+    --color-surface-hover: #e8eef5;
+    --color-border: rgba(15, 23, 42, 0.08);
+    --color-border-strong: rgba(15, 23, 42, 0.15);
+    --color-header-bg: rgba(244, 246, 249, 0.82);
+    --color-tx: #0f172a;
+    --color-tx-muted: #64748b;
+    --color-hr: rgba(15, 23, 42, 0.08);
+    --color-accent-hr: #e11d48;
+    --color-accent-pace: #0284c7;
+    --color-accent-amber: #d97706;
+    --color-accent-emerald: #059669;
+    --color-run-date: #64748b;
+    --color-run-table-thead: #475569;
+    --color-run-row-hover-background: #eef3f9;
+    --color-activity-card: #e2e8f0;
+    --svg-color-inactive-cell: #e2e8f0;
+    --svg-color-active-cell: #0284c7;
+    --svg-special-color: #d97706;
+    --svg-special-color2: #e11d48;
+    --shadow-card:
+      0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(15, 23, 42, 0.1);
+    --shadow-card-hover:
+      0 4px 12px rgba(15, 23, 42, 0.06),
+      0 16px 32px -14px rgba(15, 23, 42, 0.14);
   }
 }
 
+/* 1. System Theme (Dark Base) */
 @media (prefers-color-scheme: dark) {
   :root {
-    /* const nike = 'rgb(224,237,94)'; */
-    --color-brand: #e0ed5e;
-    --color-secondary: #ccd94a;
-    --color-bg: var(--color-neutral-900);
-    --color-tx: var(--color-brand);
-    --color-hr: var(--color-red-500);
-    --color-selected: var(--color-brand);
-    --color-run-date: var(--color-neutral-300);
-    --color-run-table-thead: var(--color-zinc-300);
-    --color-run-row-hover-background: var(--color-neutral-800);
-    --color-activity-card: var(--color-neutral-700);
-    --svg-color-active-cell: #4dd2ff;
-    --svg-special-color: #f7d02c;
-    --svg-special-color2: #f56c6c;
-    --font-sans: 'IBM Plex Sans', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
+    --color-brand: #d4f73f;
+    --color-brand-secondary: #bae329;
+    --color-brand-soft: rgba(212, 247, 63, 0.14);
+    --color-brand-contrast: #0b0f14;
+    --color-bg: #0b0f14;
+    --color-surface: #131922;
+    --color-surface-elevated: #1b2330;
+    --color-surface-hover: #212b3b;
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-border-strong: rgba(255, 255, 255, 0.15);
+    --color-header-bg: rgba(11, 15, 20, 0.78);
+    --color-tx: #f3f6fa;
+    --color-tx-muted: #94a3b8;
+    --color-hr: rgba(255, 255, 255, 0.08);
+    --color-accent-hr: #fb7185;
+    --color-accent-pace: #38bdf8;
+    --color-accent-amber: #fbbf24;
+    --color-accent-emerald: #34d399;
+    --color-run-date: #94a3b8;
+    --color-run-table-thead: #cbd5e1;
+    --color-run-row-hover-background: #1a2230;
+    --color-activity-card: #1f2937;
+    --svg-color-inactive-cell: #1f2937;
+    --svg-color-active-cell: #38bdf8;
+    --svg-special-color: #fbbf24;
+    --svg-special-color2: #fb7185;
+    --shadow-card: 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+    --shadow-card-hover: 0 16px 36px -14px rgba(0, 0, 0, 0.75);
   }
 }
 
 /* 2. Manual Override (Higher Priority) */
 [data-theme='light'] {
-  --color-brand: var(--color-sky-900);
-  --color-secondary: var(--color-sky-800);
-  --color-bg: var(--color-neutral-100);
-  --color-tx: var(--color-sky-900);
-  --color-hr: var(--color-neutral-300);
-  --color-selected: var(--color-sky-900);
-  --color-run-date: var(--color-neutral-800);
-  --color-run-table-thead: var(--color-neutral-800);
-  --color-run-row-hover-background: var(--color-neutral-200);
-  --color-activity-card: var(--color-neutral-300);
-  --svg-color-inactive-cell: var(--color-neutral-600);
-  --svg-color-active-cell: var(--color-neutral-400);
-  --svg-special-color: #d4a574;
-  --svg-special-color2: #c5756b;
-  --font-sans: 'IBM Plex Sans', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --color-brand: #0284c7;
+  --color-brand-secondary: #0369a1;
+  --color-brand-soft: rgba(2, 132, 199, 0.1);
+  --color-brand-contrast: #ffffff;
+  --color-bg: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #eef2f7;
+  --color-surface-hover: #e8eef5;
+  --color-border: rgba(15, 23, 42, 0.08);
+  --color-border-strong: rgba(15, 23, 42, 0.15);
+  --color-header-bg: rgba(244, 246, 249, 0.82);
+  --color-tx: #0f172a;
+  --color-tx-muted: #64748b;
+  --color-hr: rgba(15, 23, 42, 0.08);
+  --color-accent-hr: #e11d48;
+  --color-accent-pace: #0284c7;
+  --color-accent-amber: #d97706;
+  --color-accent-emerald: #059669;
+  --color-run-date: #64748b;
+  --color-run-table-thead: #475569;
+  --color-run-row-hover-background: #eef3f9;
+  --color-activity-card: #e2e8f0;
+  --svg-color-inactive-cell: #e2e8f0;
+  --svg-color-active-cell: #0284c7;
+  --svg-special-color: #d97706;
+  --svg-special-color2: #e11d48;
+  --shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(15, 23, 42, 0.1);
+  --shadow-card-hover:
+    0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 32px -14px rgba(15, 23, 42, 0.14);
 }
 
 [data-theme='dark'] {
-  /* const nike = 'rgb(224,237,94)'; */
-  --color-brand: #e0ed5e;
-  --color-secondary: #ccd94a;
-  --color-bg: var(--color-neutral-900);
-  --color-tx: var(--color-brand);
-  --color-hr: var(--color-red-500);
-  --color-selected: var(--color-brand);
-  --color-run-date: var(--color-neutral-300);
-  --color-run-table-thead: var(--color-zinc-300);
-  --color-run-row-hover-background: var(--color-neutral-800);
-  --color-activity-card: var(--color-neutral-700);
-  --svg-color-active-cell: #4dd2ff;
-  --svg-special-color: #f7d02c;
-  --svg-special-color2: #f56c6c;
-  --font-sans: 'IBM Plex Sans', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --color-brand: #d4f73f;
+  --color-brand-secondary: #bae329;
+  --color-brand-soft: rgba(212, 247, 63, 0.14);
+  --color-brand-contrast: #0b0f14;
+  --color-bg: #0b0f14;
+  --color-surface: #131922;
+  --color-surface-elevated: #1b2330;
+  --color-surface-hover: #212b3b;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.15);
+  --color-header-bg: rgba(11, 15, 20, 0.78);
+  --color-tx: #f3f6fa;
+  --color-tx-muted: #94a3b8;
+  --color-hr: rgba(255, 255, 255, 0.08);
+  --color-accent-hr: #fb7185;
+  --color-accent-pace: #38bdf8;
+  --color-accent-amber: #fbbf24;
+  --color-accent-emerald: #34d399;
+  --color-run-date: #94a3b8;
+  --color-run-table-thead: #cbd5e1;
+  --color-run-row-hover-background: #1a2230;
+  --color-activity-card: #1f2937;
+  --svg-color-inactive-cell: #1f2937;
+  --svg-color-active-cell: #38bdf8;
+  --svg-special-color: #fbbf24;
+  --svg-special-color2: #fb7185;
+  --shadow-card: 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  --shadow-card-hover: 0 16px 36px -14px rgba(0, 0, 0, 0.75);
 }
 
 @layer base {
   html,
   body {
     background-color: var(--color-background);
-    color: var(--color-brand);
+    color: var(--color-text-primary);
     transition:
-      background-color 0.1s ease,
-      color 0.1s ease;
+      background-color 0.2s ease,
+      color 0.2s ease;
     font-family: var(--font-sans);
   }
 }
@@ -139,9 +192,24 @@ iframe {
 
 hr {
   border-top: none;
-  border-bottom: 1px solid;
-  border-color: var(--color-hr-primary);
-  margin: 2rem 0;
+  border-bottom: 1px solid var(--color-border);
+  margin: 1.5rem 0;
+}
+
+/* Dashboard reusable surface */
+.dashboard-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .github-svg text,
@@ -151,11 +219,11 @@ hr {
 }
 
 .svg-color-bg {
-  fill: var(--color-run-row-hover-background);
+  fill: var(--color-surface);
 }
 
 .svg-color-inactive-cell {
-  fill: var(--color-activity-card);
+  fill: var(--svg-color-inactive-cell);
 }
 
 .svg-color-active-cell {
@@ -191,7 +259,6 @@ hr {
     margin-bottom: 1rem;
   }
 
-  /* Ensure mobile layout doesn't require min-width */
   body {
     overflow-x: hidden;
   }

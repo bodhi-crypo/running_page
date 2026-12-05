@@ -21,34 +21,45 @@ interface ActivityChartProps {
 }
 
 const ActivityChart = ({ data, yAxisMax, yAxisTicks }: ActivityChartProps) => (
-  <ResponsiveContainer>
-    <BarChart data={data} margin={{ top: 20, right: 20, left: -20, bottom: 5 }}>
+  <ResponsiveContainer width="100%" height="100%">
+    <BarChart data={data} margin={{ top: 14, right: 10, left: -24, bottom: 2 }}>
       <CartesianGrid
         strokeDasharray="3 3"
-        stroke="var(--color-run-row-hover-background)"
+        vertical={false}
+        stroke="var(--color-border)"
       />
-      <XAxis dataKey="day" tick={{ fill: 'var(--color-run-table-thead)' }} />
+      <XAxis
+        dataKey="day"
+        axisLine={false}
+        tickLine={false}
+        tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }}
+      />
       <YAxis
-        label={{
-          value: DIST_UNIT,
-          angle: -90,
-          position: 'insideLeft',
-          fill: 'var(--color-run-table-thead)',
-        }}
         domain={[0, yAxisMax]}
         ticks={yAxisTicks}
-        tick={{ fill: 'var(--color-run-table-thead)' }}
+        axisLine={false}
+        tickLine={false}
+        tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }}
       />
       <Tooltip
-        formatter={(value) => `${value} ${DIST_UNIT}`}
+        cursor={{ fill: 'var(--color-surface-hover)', opacity: 0.5 }}
+        formatter={(value) => [`${value} ${DIST_UNIT}`, '距离']}
         contentStyle={{
-          backgroundColor: 'var(--color-run-row-hover-background)',
-          border: '1px solid var(--color-run-row-hover-background)',
-          color: 'var(--color-run-table-thead)',
+          backgroundColor: 'var(--color-surface)',
+          border: '1px solid var(--color-border-strong)',
+          borderRadius: '10px',
+          color: 'var(--color-text-primary)',
+          fontSize: '12px',
+          boxShadow: 'var(--shadow-card)',
         }}
-        labelStyle={{ color: 'var(--color-primary)' }}
+        labelStyle={{ color: 'var(--color-primary)', fontWeight: 600 }}
       />
-      <Bar dataKey="distance" fill="var(--color-primary)" />
+      <Bar
+        dataKey="distance"
+        fill="var(--color-primary)"
+        radius={[4, 4, 0, 0]}
+        maxBarSize={18}
+      />
     </BarChart>
   </ResponsiveContainer>
 );

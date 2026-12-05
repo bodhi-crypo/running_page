@@ -1,8 +1,7 @@
 import { lazy, Suspense } from 'react';
-import Stat from '@/components/Stat';
 import useActivities from '@/hooks/useActivities';
 import type { Activity } from '@/utils/utils';
-import { formatPace } from '@/utils/utils';
+import { formatPace, intComma } from '@/utils/utils';
 import useHover from '@/hooks/useHover';
 import { yearStats, githubYearStats } from '@assets/index';
 import { loadSvgComponent } from '@/utils/svgUtils';
@@ -131,15 +130,15 @@ const getYearStatSummaries = (activityData: Activity[]) => {
 
 const YearStat = ({
   year,
+  isActive = false,
   onClick,
 }: {
   year: string;
+  isActive?: boolean;
   onClick: (_year: string) => void;
 }) => {
   const { activities } = useActivities();
-  // for hover
   const [hovered, eventHandlers] = useHover();
-  // lazy Component
   const YearSVG = yearSvgs[`./year_${year}.svg`];
   const GithubYearSVG = githubYearSvgs[`./github_${year}.svg`];
   const summary = getYearStatSummaries(activities).get(year);
@@ -147,34 +146,93 @@ const YearStat = ({
   if (!summary) return null;
 
   return (
-    <div className="cursor-pointer" onClick={() => onClick(year)}>
-      <section {...eventHandlers}>
-        <Stat value={year} description=" Journey" />
-        <Stat value={summary.runCount} description=" Runs" />
-        <Stat value={summary.totalDistance} description={` ${DIST_UNIT}`} />
-        {SHOW_ELEVATION_GAIN && (
-          <Stat
-            value={summary.totalElevationGain}
-            description=" Elevation Gain"
-          />
+    <article
+      className={`dashboard-card cursor-pointer p-4 transition-all hover:-translate-y-0.5 sm:p-5 ${
+        isActive
+          ? 'ring-1 ring-[var(--color-primary)]'
+          : 'hover:border-[var(--color-border-strong)]'
+      }`}
+      style={isActive ? { borderColor: 'var(--color-primary)' } : undefined}
+      onClick={() => onClick(year)}
+      {...eventHandlers}
+    >
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <h3 className="text-xl font-[var(--font-mono)] font-bold tracking-tight text-[var(--color-text-primary)] tabular-nums">
+            {year === 'Total' ? 'Total' : year}
+          </h3>
+          <span className="text-xs font-medium text-[var(--color-text-muted)]">
+            {year === 'Total' ? '全部累计' : 'Journey'}
+          </span>
+        </div>
+        {isActive && (
+          <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-primary)]">
+            当前视图
+          </span>
         )}
-        <Stat value={summary.averagePace} description=" Avg Pace" />
-        <Stat value={`${summary.streak} day`} description=" Streak" />
+      </div>
+
+      <div className="mb-3 flex items-baseline gap-1.5 font-[var(--font-mono)]">
+        <span className="text-3xl font-bold tracking-tight text-[var(--color-primary)] tabular-nums">
+          {intComma(summary.totalDistance.toString())}
+        </span>
+        <span className="text-xs font-semibold tracking-wide text-[var(--color-text-muted)] uppercase">
+          {DIST_UNIT}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--color-border)] pt-3 text-xs">
+        <div className="flex items-center justify-between">
+          <span className="text-[var(--color-text-muted)]">次数</span>
+          <span className="font-[var(--font-mono)] font-semibold text-[var(--color-text-primary)] tabular-nums">
+            {intComma(summary.runCount.toString())}
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-[var(--color-text-muted)]">均速</span>
+          <span className="font-[var(--font-mono)] font-semibold text-[var(--color-accent-pace)] tabular-nums">
+            {summary.averagePace}
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-[var(--color-text-muted)]">连跑</span>
+          <span className="font-[var(--font-mono)] font-semibold text-[var(--color-text-primary)] tabular-nums">
+            {summary.streak} 天
+          </span>
+        </div>
         {summary.hasHeartRate && (
-          <Stat
-            value={summary.averageHeartRate}
-            description=" Avg Heart Rate"
-          />
+          <div className="flex items-center justify-between">
+            <span className="text-[var(--color-text-muted)]">心率</span>
+            <span className="font-[var(--font-mono)] font-semibold text-[var(--color-accent-hr)] tabular-nums">
+              {summary.averageHeartRate} bpm
+            </span>
+          </div>
         )}
-      </section>
+        {SHOW_ELEVATION_GAIN && (
+          <div className="col-span-2 flex items-center justify-between">
+            <span className="text-[var(--color-text-muted)]">累计爬升</span>
+            <span className="font-[var(--font-mono)] font-semibold text-[var(--color-text-primary)] tabular-nums">
+              {summary.totalElevationGain} m
+            </span>
+          </div>
+        )}
+      </div>
+
       {year !== 'Total' && hovered && YearSVG && GithubYearSVG && (
-        <Suspense fallback="loading...">
-          <YearSVG className="year-svg my-4 h-4/6 w-4/6 border-0 p-0" />
-          <GithubYearSVG className="github-year-svg my-4 h-auto w-full border-0 p-0" />
+        <Suspense
+          fallback={
+            <div className="mt-3 text-xs text-[var(--color-text-muted)]">
+              loading...
+            </div>
+          }
+        >
+          <div className="mt-4 space-y-3 border-t border-[var(--color-border)] pt-3">
+            <YearSVG className="year-svg h-auto w-3/4 border-0 p-0" />
+            <GithubYearSVG className="github-year-svg h-auto w-full border-0 p-0" />
+          </div>
         </Suspense>
       )}
-      <hr />
-    </div>
+    </article>
   );
 };
 

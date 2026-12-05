@@ -1,110 +1,145 @@
-@media only screen and (max-width: 768px) {
-  .tableContainer {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .runTable {
-    min-width: 650px;
-    font-size: 0.8rem;
-  }
-
-  .runTable th,
-  .runTable td {
-    padding: 0.25rem !important;
-    white-space: nowrap;
-    min-width: 60px;
-  }
-
-  .runTable th:first-child,
-  .runTable td:first-child {
-    min-width: 100px;
-  }
-
-  .runTable th:last-child,
-  .runTable td:last-child {
-    min-width: 80px;
-  }
+.tableContainer {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .runTable {
   width: 100%;
-  margin: 2rem 0 5rem 0;
-  color: var(--color-run-table-thead);
-  background-color: var(--color-background);
+  margin: 0;
+  color: var(--color-text-primary);
+  background-color: transparent;
   font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
   table-layout: auto;
-  :is(thead) {
-    color: var(--color-run-table-thead);
+}
 
-    :is(th) {
-      padding: 0.5rem;
-      white-space: nowrap;
-      text-align: center;
-    }
+.runTable thead {
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+}
 
-    .sortableHeader {
-      cursor: pointer;
-      user-select: none;
-      transition: color 0.2s ease;
-    }
+.runTable thead th {
+  padding: 0.7rem 0.9rem;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 
-    .sortableHeader:hover {
-      color: var(--color-primary);
-    }
+.runTable thead th:first-child {
+  text-align: left;
+  padding-left: 1.25rem;
+}
 
-    :is(th):first-child {
-      text-align: left;
-    }
+.runTable thead th:last-child {
+  padding-right: 1.25rem;
+}
 
-    :is(th):last-child {
-      text-align: right;
-    }
-  }
-  :is(th, td) {
-    white-space: nowrap;
-    text-align: center;
-  }
+.sortableHeader {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
 
-  :is(th, td):first-child {
-    text-align: left;
-  }
+.sortableHeader:hover,
+.sortedHeader {
+  color: var(--color-primary);
+}
 
-  :is(th, td):last-child {
-    text-align: right;
-  }
+.sortArrow {
+  margin-left: 0.25rem;
+  font-size: 0.7rem;
 }
 
 .runRow {
   cursor: pointer;
-  :is(td) {
-    padding: 0.5rem;
-    border: 0;
-    text-align: center; /* 默认居中 */
-  }
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.15s ease;
+}
 
-  :is(td):first-child {
-    text-align: left;
-  }
+.runRow:last-child {
+  border-bottom: none;
+}
 
-  :is(td):last-child {
-    text-align: right;
-  }
+.runRow td {
+  padding: 0.72rem 0.9rem;
+  white-space: nowrap;
+  text-align: right;
+}
 
-  &:hover {
-    background-color: var(--color-run-row-hover-background);
-  }
+.runRow td:first-child {
+  text-align: left;
+  padding-left: 1.25rem;
+}
+
+.runRow td:last-child {
+  padding-right: 1.25rem;
+}
+
+.runRow:hover {
+  background-color: var(--color-run-row-hover-background);
 }
 
 .selected {
+  background-color: var(--color-brand-soft) !important;
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.selected .runTitleCell {
   color: var(--color-primary);
 }
 
-.tableContainer {
-  width: 100%;
-  overflow-x: auto;
+.runTitleCell {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.distanceCell {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.paceCell {
+  color: var(--color-accent-pace);
+}
+
+.hrCell {
+  color: var(--color-accent-hr);
 }
 
 .runDate {
   color: var(--color-run-date);
+  font-size: 0.78rem;
+}
+
+@media only screen and (max-width: 768px) {
+  .runTable {
+    min-width: 620px;
+    font-size: 0.8rem;
+  }
+
+  .runTable thead th,
+  .runRow td {
+    padding: 0.6rem 0.6rem;
+  }
+
+  .runTable thead th:first-child,
+  .runRow td:first-child {
+    padding-left: 0.9rem;
+  }
+
+  .runTable thead th:last-child,
+  .runRow td:last-child {
+    padding-right: 0.9rem;
+  }
 }

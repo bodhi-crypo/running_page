@@ -18,23 +18,27 @@ const LocationStat = ({
   changeCity,
   changeTitle,
 }: ILocationStatProps) => (
-  <div className="w-full pb-16 lg:w-full lg:pr-16">
-    <section className="pb-0">
-      <p className="leading-relaxed">
-        {CHINESE_LOCATION_INFO_MESSAGE_FIRST}
-        .
+  <div className="flex w-full flex-col gap-3.5">
+    <div className="dashboard-card p-4 sm:p-5">
+      <div className="mb-1.5 flex items-center gap-2">
+        <span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" />
+        <span className="text-xs font-semibold tracking-wider text-[var(--color-text-muted)] uppercase">
+          足迹与城市
+        </span>
+      </div>
+      <p className="text-sm leading-relaxed text-[var(--color-text-muted)]">
+        {CHINESE_LOCATION_INFO_MESSAGE_FIRST}。
         <br />
-        {CHINESE_LOCATION_INFO_MESSAGE_SECOND}
-        .
-        <br />
-        <br />
-        Yesterday you said tomorrow.
+        {CHINESE_LOCATION_INFO_MESSAGE_SECOND}。
       </p>
-    </section>
-    <hr />
-    <LocationSummary />
-    <CitiesStat onClick={changeCity} />
-    <PeriodStat onClick={changeTitle} />
+    </div>
+
+    <div className="dashboard-card p-4 sm:p-5">
+      <LocationSummary />
+      <CitiesStat onClick={changeCity} />
+      <PeriodStat onClick={changeTitle} />
+    </div>
+
     <YearStat year="Total" onClick={changeYear} />
   </div>
 );

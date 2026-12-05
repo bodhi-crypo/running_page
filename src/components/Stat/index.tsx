@@ -15,11 +15,20 @@ const Stat = ({
   citySize,
   onClick,
 }: IStatProperties) => (
-  <div className={`${className}`} onClick={onClick}>
-    <span className={`text-${citySize || 5}xl font-bold italic`}>
+  <div
+    className={`${className} ${onClick ? 'cursor-pointer transition-opacity hover:opacity-80' : ''}`}
+    onClick={onClick}
+  >
+    <span
+      className={`font-[var(--font-mono)] font-bold tracking-tight text-[var(--color-primary)] tabular-nums ${
+        citySize ? `text-${citySize}xl` : 'text-3xl sm:text-4xl'
+      }`}
+    >
       {intComma(value.toString())}
     </span>
-    <span className="text-lg font-semibold italic">{description}</span>
+    <span className="ml-1.5 text-sm font-medium text-[var(--color-text-muted)]">
+      {description}
+    </span>
   </div>
 );
 

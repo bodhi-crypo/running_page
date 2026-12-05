@@ -1,23 +1,22 @@
 .activityList {
+  min-height: 100vh;
   padding: 20px 20px 0 20px;
   background-color: var(--color-background);
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 
-/* Default scrollbar color variables for this component. You can override these in a higher-level CSS or :root. */
 :root {
-  --color-scrollbar-thumb: var(--color-primary, rgba(0, 0, 0, 0.4));
-  --color-scrollbar-thumb-hover: var(--color-primary, rgba(0, 0, 0, 0.6));
+  --color-scrollbar-thumb: var(--color-border-strong);
+  --color-scrollbar-thumb-hover: var(--color-primary);
 }
 
-/* rc-virtual-list renders its scrollbar elements with classnames we can target globally. */
 :global(.rc-virtual-list-scrollbar) {
   background: transparent;
 }
 
 :global(.rc-virtual-list-scrollbar-thumb) {
   background: var(--color-scrollbar-thumb) !important;
-  border-radius: 4px;
+  border-radius: 999px;
 }
 
 :global(.rc-virtual-list-scrollbar-thumb:hover) {
@@ -26,58 +25,107 @@
 
 .filterContainer {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin: 0 auto 22px;
+  max-width: 1120px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
   overflow: visible;
+}
+
+.segmentedGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background-color: var(--color-surface-elevated);
+}
+
+.segmentButton {
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.segmentButton:hover {
+  color: var(--color-text-primary);
+}
+
+.segmentButtonActive {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
 }
 
 .filterContainer select {
   appearance: none;
-  width: 90px;
-  padding: 10px;
-  border-radius: 5px;
-  border: 1px solid var(--color-run-table-thead);
-  background-color: var(--color-run-row-hover-background);
-  color: var(--color-run-table-thead);
+  min-width: 100px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   text-align: center;
   text-transform: capitalize;
   box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.filterContainer select:hover,
+.filterContainer select:focus {
+  border-color: var(--color-primary);
+  outline: none;
 }
 
 .summaryContainer {
-  /* display: grid;
-  justify-content: center;
-  grid-template-columns: repeat(auto-fit, minmax(280px, auto));
-  gap: 20px; */
-  /* position: relative; */
   width: 100%;
   height: 100%;
-  /* overflow: auto;
-  will-change: transform; */
 }
 
 .activityCard {
-  background-color: var(--color-run-row-hover-background);
-  border: 1px solid var(--color-activity-card);
-  border-radius: 8px;
-  padding: 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 18px;
   width: 280px;
-  box-shadow: 0 4px 8px var(--color-run-row-hover-background);
-  transition: transform 0.2s;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
   position: relative;
 }
 
 .activityCard:hover {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card-hover);
 }
 
 /* Flip card styles */
 .activityCardFlippable {
   perspective: 1000px;
   padding: 0;
-  /* Remove padding for flippable cards */
 }
 
 .cardInner {
@@ -95,10 +143,10 @@
 .cardBack {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  border-radius: 8px;
-  padding: 16px;
+  border-radius: 16px;
+  padding: 18px;
   box-sizing: border-box;
-  background-color: var(--color-run-row-hover-background);
+  background-color: var(--color-surface);
 }
 
 .cardBack {
@@ -126,43 +174,69 @@
 }
 
 .activityName {
-  font-size: 1.5em;
-  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .activityDetails p {
-  margin: 8px 0;
-  color: var(--color-run-table-thead);
+  margin: 6px 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
 }
 
 .activityDetails strong {
-  color: var(--color-primary);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--color-text-muted);
 }
 
 .chart {
-  height: 250px;
+  height: 220px;
   width: 100%;
-  background-color: var(--color-activity-card);
+  background-color: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 6px 4px 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .smallHomeButton {
-  width: 90px;
-  padding: 4px 12px;
+  padding: 7px 16px;
   background-color: var(--color-primary);
-  color: var(--color-background);
+  color: var(--color-brand-contrast);
   border: none;
-  border-radius: 5px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  margin-right: 20px;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .smallHomeButton:hover {
   background-color: var(--color-secondary);
+}
+
+.smallHomeButton:active {
+  transform: scale(0.97);
 }
 
 .lifeContainer {
@@ -170,6 +244,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  max-width: 1200px;
+  margin: 0 auto 32px;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
 }
 
 .yearSelector {
@@ -178,28 +259,31 @@
   gap: 8px;
   justify-content: center;
   margin-bottom: 20px;
-  padding: 10px;
+  padding: 4px;
 }
 
 .yearButton {
-  padding: 8px 16px;
-  background-color: transparent;
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  border-radius: 5px;
+  padding: 6px 14px;
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
   cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
 }
 
 .yearButton:hover {
-  background-color: var(--color-primary);
-  color: var(--color-background);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
 }
 
 .yearButtonActive {
   background-color: var(--color-primary);
-  color: var(--color-background);
+  color: var(--color-brand-contrast);
+  border-color: var(--color-primary);
 }
 
 .yearSummarySvg {
@@ -208,7 +292,6 @@
   max-height: 80vh;
 }
 
-/* Inner wrapper to center the virtual list rows and constrain width */
 .summaryInner {
   display: flex;
   justify-content: center;
@@ -217,13 +300,11 @@
   padding: 0 10px;
 }
 
-/* Prevent content from sitting flush against the custom scrollbar. The inner wrapper (direct child) gets right padding. */
 .summaryInner > div {
   padding-right: 16px;
   box-sizing: content-box;
 }
 
-/* Row container used by VirtualList rows */
 .rowContainer {
   display: flex;
   padding: 10px 0;
@@ -232,7 +313,6 @@
   box-sizing: border-box;
 }
 
-/* rc-virtual-list view and body panes: ensure there's a little inner spacing so content doesn't overlap scrollbar */
 :global(.rc-virtual-list-holder-inner),
 :global(.rc-virtual-list-holder) {
   padding-right: 4px;

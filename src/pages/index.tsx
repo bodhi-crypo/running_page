@@ -9,13 +9,14 @@ import {
 import { Analytics } from '@vercel/analytics/react';
 import { Helmet } from 'react-helmet-async';
 import Layout from '@/components/Layout';
+import DashboardKpi from '@/components/DashboardKpi';
+import RunInsights from '@/components/RunInsights';
 import LocationStat from '@/components/LocationStat';
 import RunMap from '@/components/RunMap';
 import RunTable from '@/components/RunTable';
 import SVGStat from '@/components/SVGStat';
 import YearsStat from '@/components/YearsStat';
 import useActivities from '@/hooks/useActivities';
-import getSiteMetadata from '@/hooks/useSiteMetadata';
 import { useInterval } from '@/hooks/useInterval';
 import { IS_CHINESE } from '@/utils/const';
 import {
@@ -82,13 +83,11 @@ const useRunHashId = () =>
   useSyncExternalStore(subscribeToRunHash, getRunIdFromHash, () => null);
 
 const Index = () => {
-  const { siteTitle, siteUrl } = getSiteMetadata();
   const { activities, thisYear } = useActivities();
   const themeChangeCounter = useThemeChangeCounter();
   const [year, setYear] = useState(thisYear);
   const [runIndex, setRunIndex] = useState(-1);
   const [title, setTitle] = useState('');
-  // Animation states for replacing intervalIdRef
   const [isAnimating, setIsAnimating] = useState(false);
   const [currentAnimationIndex, setCurrentAnimationIndex] = useState(0);
   const [animationRuns, setAnimationRuns] = useState<Activity[]>([]);
@@ -97,16 +96,12 @@ const Index = () => {
     func: (_run: Activity, _value: string) => boolean;
   }>({ item: thisYear, func: filterYearRuns });
 
-  // Track if we're showing a single run from URL hash
   const singleRunId = useRunHashId();
-
-  // Animation trigger for single runs - increment this to force animation replay
   const [animationTrigger, setAnimationTrigger] = useState(0);
 
   const selectedRunIdRef = useRef<number | null>(null);
   const selectedRunDateRef = useRef<string | null>(null);
 
-  // Memoize expensive calculations
   const runs = useMemo(() => {
     return filterAndSortRuns(
       activities,
@@ -121,7 +116,6 @@ const Index = () => {
     return geoJsonForRuns(runs);
   }, [runs, themeChangeCounter]);
 
-  // for auto zoom
   const bounds = useMemo(() => {
     return getBoundsForGeoData(geoData);
   }, [geoData]);
@@ -130,10 +124,8 @@ const Index = () => {
     ...bounds,
   }));
 
-  // Add state for animated geoData to handle the animation effect
   const [animatedGeoData, setAnimatedGeoData] = useState(geoData);
 
-  // Use useInterval for animation instead of intervalIdRef
   useInterval(
     () => {
       if (!isAnimating || currentAnimationIndex >= animationRuns.length) {
@@ -157,7 +149,6 @@ const Index = () => {
     isAnimating ? 300 : null
   );
 
-  // Helper function to start animation
   const startAnimation = useCallback(
     (runsToAnimate: Activity[]) => {
       if (runsToAnimate.length === 0) {
@@ -187,7 +178,6 @@ const Index = () => {
       setCurrentFilter({ item, func });
       setRunIndex(-1);
       setTitle(`${item} ${name} Running Heatmap`);
-      // Reset single run state when changing filters
       clearRunHash();
     },
     [thisYear]
@@ -195,7 +185,6 @@ const Index = () => {
 
   const changeYear = useCallback(
     (y: string) => {
-      // default year
       setYear(y);
 
       if ((viewState.zoom ?? 0) > 3 && bounds) {
@@ -205,7 +194,6 @@ const Index = () => {
       }
 
       changeByItem(y, 'Year', filterYearRuns);
-      // Stop current animation
       setIsAnimating(false);
     },
     [viewState.zoom, bounds, changeByItem]
@@ -243,7 +231,6 @@ const Index = () => {
         return;
       }
 
-      // Set runIndex for table highlighting when single run is selected
       if (runIds.length === 1) {
         const runId = runIds[0];
         const runIdx = runs.findIndex((run) => run.run_id === runId);
@@ -252,31 +239,23 @@ const Index = () => {
         setRunIndex(-1);
       }
 
-      // Update URL hash when a single run is located
       if (runIds.length === 1) {
         const runId = runIds[0];
         setRunHash(runId);
       } else {
-        // If multiple runs or no runs, clear the hash and single run state
         clearRunHash();
       }
 
-      // Create geoData for selected runs and calculate new bounds
       const selectedGeoData = geoJsonForRuns(selectedRuns);
       const selectedBounds = getBoundsForGeoData(selectedGeoData);
 
-      // Stop any existing animation
       setIsAnimating(false);
-
-      // Update the animated geoData immediately to trigger RunMap animation
       setAnimatedGeoData(selectedGeoData);
 
-      // For single run, trigger animation by incrementing the trigger
       if (runIds.length === 1) {
         setAnimationTrigger((prev) => prev + 1);
       }
 
-      // Update view state
       setViewState({
         ...selectedBounds,
       });
@@ -286,8 +265,19 @@ const Index = () => {
     [runs]
   );
 
-  // Auto locate activity when singleRunId is set and activities are loaded
-  // First, detect the run's year and switch to it if needed
+  const locateAnyRunById = useCallback(
+    (runId: number) => {
+      const existsInCurrent = runs.some((r) => r.run_id === runId);
+      if (existsInCurrent) {
+        locateActivity([runId]);
+      } else {
+        // Setting hash triggers auto year-switch and locate effect
+        setRunHash(runId);
+      }
+    },
+    [locateActivity, runs]
+  );
+
   useEffect(() => {
     if (singleRunId !== null && activities.length > 0) {
       const frameId = requestAnimationFrame(() => {
@@ -299,7 +289,6 @@ const Index = () => {
             setCurrentFilter({ item: runYear, func: filterYearRuns });
           }
         } else {
-          // If run doesn't exist, clear the hash and show a warning
           console.warn(`Run with ID ${singleRunId} not found in activities`);
           window.history.replaceState(null, '', window.location.pathname);
           notifyRunHashChange();
@@ -323,7 +312,6 @@ const Index = () => {
     }
   }, [runs, singleRunId, locateActivity]);
 
-  // Update bounds when geoData changes
   useEffect(() => {
     if (singleRunId === null) {
       const frameId = requestAnimationFrame(() => {
@@ -336,7 +324,6 @@ const Index = () => {
     }
   }, [bounds, singleRunId]);
 
-  // Animate geoData when runs change
   useEffect(() => {
     if (singleRunId === null) {
       const frameId = requestAnimationFrame(() => startAnimation(runs));
@@ -349,7 +336,7 @@ const Index = () => {
       return;
     }
 
-    let svgStat = document.getElementById('svgStat');
+    const svgStat = document.getElementById('svgStat');
     if (!svgStat) {
       return;
     }
@@ -357,10 +344,8 @@ const Index = () => {
     const handleClick = (e: Event) => {
       const target = e.target as HTMLElement;
       if (target.tagName.toLowerCase() === 'path') {
-        // Use querySelector to get the <desc> element and the <title> element.
         const descEl = target.querySelector('desc');
         if (descEl) {
-          // If the runId exists in the <desc> element, it means that a running route has been clicked.
           const runId = Number(descEl.innerHTML);
           if (!runId) {
             return;
@@ -377,7 +362,6 @@ const Index = () => {
 
         const titleEl = target.querySelector('title');
         if (titleEl) {
-          // If the runDate exists in the <title> element, it means that a date square has been clicked.
           const [runDate] = titleEl.innerHTML.match(
             /\d{4}-\d{1,2}-\d{1,2}/
           ) || [`${+thisYear + 1}`];
@@ -404,48 +388,69 @@ const Index = () => {
   }, [year, locateActivity, runs, thisYear]);
 
   const { theme } = useTheme();
+  const scopeLabel =
+    currentFilter.item === 'Total' ? '全部累计' : currentFilter.item;
 
   return (
     <Layout>
       <Helmet>
         <html lang="en" data-theme={theme} />
       </Helmet>
-      <div className="w-full lg:w-1/3">
-        <h1 className="my-12 mt-6 text-5xl font-extrabold italic">
-          <a href={siteUrl}>{siteTitle}</a>
-        </h1>
-        {(viewState.zoom ?? 0) <= 3 && IS_CHINESE ? (
-          <LocationStat
-            changeYear={changeYear}
-            changeCity={changeCity}
-            changeTitle={changeTitle}
-          />
-        ) : (
-          <YearsStat year={year} onClick={changeYear} />
-        )}
-      </div>
-      <div className="w-full lg:w-2/3" id="map-container">
-        <RunMap
-          title={title}
-          viewState={viewState}
-          geoData={animatedGeoData}
-          setViewState={setViewState}
-          changeYear={changeYear}
-          thisYear={year}
-          animationTrigger={animationTrigger}
-        />
-        {year === 'Total' ? (
-          <SVGStat />
-        ) : (
-          <RunTable
+
+      <DashboardKpi
+        runs={runs}
+        scopeLabel={scopeLabel}
+        locateActivity={locateActivity}
+      />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <aside className="order-2 lg:order-1 lg:col-span-4">
+          {(viewState.zoom ?? 0) <= 3 && IS_CHINESE ? (
+            <LocationStat
+              changeYear={changeYear}
+              changeCity={changeCity}
+              changeTitle={changeTitle}
+            />
+          ) : (
+            <YearsStat year={year} onClick={changeYear} />
+          )}
+        </aside>
+
+        <div className="order-1 lg:order-2 lg:col-span-8" id="map-container">
+          <div className="dashboard-card overflow-hidden">
+            <RunMap
+              title={title}
+              viewState={viewState}
+              geoData={animatedGeoData}
+              setViewState={setViewState}
+              changeYear={changeYear}
+              thisYear={year}
+              animationTrigger={animationTrigger}
+            />
+          </div>
+
+          <RunInsights
             runs={runs}
-            locateActivity={locateActivity}
-            runIndex={runIndex}
-            setRunIndex={setRunIndex}
+            allActivities={activities}
+            year={year}
+            onLocateRunId={locateAnyRunById}
           />
-        )}
+
+          {year === 'Total' ? (
+            <div className="dashboard-card mt-5 overflow-hidden p-4 sm:p-5">
+              <SVGStat />
+            </div>
+          ) : (
+            <RunTable
+              runs={runs}
+              locateActivity={locateActivity}
+              runIndex={runIndex}
+              setRunIndex={setRunIndex}
+            />
+          )}
+        </div>
       </div>
-      {/* Enable Audiences in Vercel Analytics: https://vercel.com/docs/concepts/analytics/audiences/quickstart */}
+
       {import.meta.env.VERCEL && <Analytics />}
     </Layout>
   );

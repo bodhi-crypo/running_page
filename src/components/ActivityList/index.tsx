@@ -907,11 +907,42 @@ const ActivityList: React.FC = () => {
     <div className={styles.activityList}>
       <div className={styles.filterContainer} ref={setFilterContainerRef}>
         <button className={styles.smallHomeButton} onClick={handleHomeClick}>
-          {HOME_PAGE_TITLE}
+          ← {HOME_PAGE_TITLE}
         </button>
+
+        <div
+          className={styles.segmentedGroup}
+          role="tablist"
+          aria-label="时间粒度"
+        >
+          {(
+            [
+              { value: 'year', label: ACTIVITY_TOTAL.YEARLY_TITLE },
+              { value: 'month', label: ACTIVITY_TOTAL.MONTHLY_TITLE },
+              { value: 'week', label: ACTIVITY_TOTAL.WEEKLY_TITLE },
+              { value: 'day', label: ACTIVITY_TOTAL.DAILY_TITLE },
+              { value: 'life', label: 'Life' },
+            ] as { value: IntervalType; label: string }[]
+          ).map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={interval === item.value}
+              className={`${styles.segmentButton} ${
+                interval === item.value ? styles.segmentButtonActive : ''
+              }`}
+              onClick={() => toggleInterval(item.value)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
         <select
           onChange={(e) => setSportType(e.target.value)}
           value={sportType}
+          aria-label="运动类型"
         >
           {sportTypeOptions.map((type) => (
             <option
@@ -922,16 +953,6 @@ const ActivityList: React.FC = () => {
               {type}
             </option>
           ))}
-        </select>
-        <select
-          onChange={(e) => toggleInterval(e.target.value as IntervalType)}
-          value={interval}
-        >
-          <option value="year">{ACTIVITY_TOTAL.YEARLY_TITLE}</option>
-          <option value="month">{ACTIVITY_TOTAL.MONTHLY_TITLE}</option>
-          <option value="week">{ACTIVITY_TOTAL.WEEKLY_TITLE}</option>
-          <option value="day">{ACTIVITY_TOTAL.DAILY_TITLE}</option>
-          <option value="life">Life</option>
         </select>
       </div>
 

@@ -12,9 +12,7 @@ const YearsStat = ({
 }) => {
   const { years } = useActivities();
 
-  // Memoize the years array calculation
   const yearsArrayUpdate = useMemo(() => {
-    // make sure the year click on front
     let updatedYears = years.slice();
     updatedYears.push('Total');
     updatedYears = updatedYears.filter((x) => x !== year);
@@ -26,19 +24,30 @@ const YearsStat = ({
     return INFO_MESSAGE(years.length, year);
   }, [years.length, year]);
 
-  // for short solution need to refactor
   return (
-    <div className="w-full pr-16 pb-16 lg:w-full lg:pr-16">
-      <section className="pb-0">
-        <p className="leading-relaxed">
+    <div className="flex w-full flex-col gap-3.5">
+      <div className="dashboard-card p-4 sm:p-5">
+        <div className="mb-1.5 flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" />
+          <span className="text-xs font-semibold tracking-wider text-[var(--color-text-muted)] uppercase">
+            年度概览
+          </span>
+        </div>
+        <p className="text-sm leading-relaxed text-[var(--color-text-muted)]">
           {infoMessage}
-          <br />
         </p>
-      </section>
-      <hr />
-      {yearsArrayUpdate.map((yearItem) => (
-        <YearStat key={yearItem} year={yearItem} onClick={onClick} />
-      ))}
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {yearsArrayUpdate.map((yearItem) => (
+          <YearStat
+            key={yearItem}
+            year={yearItem}
+            isActive={yearItem === year}
+            onClick={onClick}
+          />
+        ))}
+      </div>
     </div>
   );
 };

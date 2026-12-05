@@ -7,7 +7,7 @@ const Layout = ({ children }: React.PropsWithChildren) => {
   const { siteTitle, description } = getSiteMetadata();
 
   return (
-    <>
+    <div className="min-h-screen bg-[var(--color-background)] text-[var(--color-text-primary)]">
       <Helmet>
         <html lang="en" />
         <title>{siteTitle}</title>
@@ -19,10 +19,10 @@ const Layout = ({ children }: React.PropsWithChildren) => {
         />
       </Helmet>
       <Header />
-      <div className="mx-auto mb-16 max-w-screen-2xl p-4 lg:flex lg:p-16">
+      <main className="mx-auto w-full max-w-[1480px] px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-8">
         {children}
-      </div>
-    </>
+      </main>
+    </div>
   );
 };
 

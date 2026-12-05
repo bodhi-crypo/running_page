@@ -25,11 +25,13 @@ const RunRow = ({
   setRunIndex,
 }: IRunRowProperties) => {
   const distance = (run.distance / M_TO_DIST).toFixed(2);
-  const paceParts = run.average_speed ? formatPace(run.average_speed) : null;
+  const paceParts = run.average_speed ? formatPace(run.average_speed) : '--';
   const heartRate = run.average_heartrate;
   const runTime = formatRunTime(run.moving_time);
+  const isSelected = runIndex === elementIndex;
+
   const handleClick = () => {
-    if (runIndex === elementIndex) {
+    if (isSelected) {
       setRunIndex(-1);
       locateActivity([]);
       return;
@@ -40,17 +42,19 @@ const RunRow = ({
 
   return (
     <tr
-      className={`${styles.runRow} ${runIndex === elementIndex ? styles.selected : ''}`}
+      className={`${styles.runRow} ${isSelected ? styles.selected : ''}`}
       key={run.start_date_local}
       onClick={handleClick}
     >
-      <td>{titleForRun(run)}</td>
-      <td>{distance}</td>
+      <td className={styles.runTitleCell}>{titleForRun(run)}</td>
+      <td className={styles.distanceCell}>{distance}</td>
       {SHOW_ELEVATION_GAIN && (
         <td>{((run.elevation_gain ?? 0) * M_TO_ELEV).toFixed(1)}</td>
       )}
-      {paceParts && <td>{paceParts}</td>}
-      <td>{heartRate && heartRate.toFixed(0)}</td>
+      <td className={styles.paceCell}>{paceParts}</td>
+      <td className={styles.hrCell}>
+        {heartRate ? heartRate.toFixed(0) : '--'}
+      </td>
       <td>{runTime}</td>
       <td className={styles.runDate}>{run.start_date_local}</td>
     </tr>
