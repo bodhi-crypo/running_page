@@ -147,82 +147,67 @@ const YearStat = ({
 
   return (
     <article
-      className={`dashboard-card cursor-pointer p-4 transition-all hover:-translate-y-0.5 sm:p-5 ${
+      className={`cursor-pointer border-b border-[var(--color-border)] py-4 transition-colors ${
         isActive
-          ? 'ring-1 ring-[var(--color-primary)]'
-          : 'hover:border-[var(--color-border-strong)]'
+          ? 'border-l-[3px] border-l-[var(--color-primary)] bg-[var(--color-surface-elevated)] px-3.5'
+          : 'px-1 hover:bg-[var(--color-surface-elevated)] hover:px-3.5'
       }`}
-      style={isActive ? { borderColor: 'var(--color-primary)' } : undefined}
       onClick={() => onClick(year)}
       {...eventHandlers}
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-baseline gap-2">
-          <h3 className="text-xl font-[var(--font-mono)] font-bold tracking-tight text-[var(--color-text-primary)] tabular-nums">
-            {year === 'Total' ? 'Total' : year}
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="flex items-baseline gap-2.5">
+          <h3
+            className={`editorial-display text-3xl tabular-nums ${
+              isActive
+                ? 'text-[var(--color-primary)]'
+                : 'text-[var(--color-text-primary)]'
+            }`}
+          >
+            {year === 'Total' ? 'TOTAL' : year}
           </h3>
-          <span className="text-xs font-medium text-[var(--color-text-muted)]">
-            {year === 'Total' ? '全部累计' : 'Journey'}
-          </span>
-        </div>
-        {isActive && (
-          <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-primary)]">
-            当前视图
-          </span>
-        )}
-      </div>
-
-      <div className="mb-3 flex items-baseline gap-1.5 font-[var(--font-mono)]">
-        <span className="text-3xl font-bold tracking-tight text-[var(--color-primary)] tabular-nums">
-          {intComma(summary.totalDistance.toString())}
-        </span>
-        <span className="text-xs font-semibold tracking-wide text-[var(--color-text-muted)] uppercase">
-          {DIST_UNIT}
-        </span>
-      </div>
-
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--color-border)] pt-3 text-xs">
-        <div className="flex items-center justify-between">
-          <span className="text-[var(--color-text-muted)]">次数</span>
-          <span className="font-[var(--font-mono)] font-semibold text-[var(--color-text-primary)] tabular-nums">
-            {intComma(summary.runCount.toString())}
-          </span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-[var(--color-text-muted)]">均速</span>
-          <span className="font-[var(--font-mono)] font-semibold text-[var(--color-accent-pace)] tabular-nums">
-            {summary.averagePace}
-          </span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-[var(--color-text-muted)]">连跑</span>
-          <span className="font-[var(--font-mono)] font-semibold text-[var(--color-text-primary)] tabular-nums">
-            {summary.streak} 天
-          </span>
-        </div>
-        {summary.hasHeartRate && (
-          <div className="flex items-center justify-between">
-            <span className="text-[var(--color-text-muted)]">心率</span>
-            <span className="font-[var(--font-mono)] font-semibold text-[var(--color-accent-hr)] tabular-nums">
-              {summary.averageHeartRate} bpm
+          {isActive && (
+            <span className="editorial-mono bg-[var(--color-primary)] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-[var(--color-brand-contrast)] uppercase">
+              ACTIVE
             </span>
-          </div>
+          )}
+        </div>
+
+        <div className="editorial-mono text-right tabular-nums">
+          <span className="text-lg font-bold text-[var(--color-text-primary)]">
+            {intComma(summary.totalDistance.toString())}
+          </span>
+          <span className="ml-1 text-[11px] text-[var(--color-text-muted)] uppercase">
+            {DIST_UNIT}
+          </span>
+        </div>
+      </div>
+
+      <div className="editorial-mono mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--color-text-muted)] tabular-nums">
+        <span>{intComma(summary.runCount.toString())} RUNS</span>
+        <span>·</span>
+        <span>PACE {summary.averagePace}</span>
+        <span>·</span>
+        <span>STREAK {summary.streak}D</span>
+        {summary.hasHeartRate && (
+          <>
+            <span>·</span>
+            <span>{summary.averageHeartRate} BPM</span>
+          </>
         )}
         {SHOW_ELEVATION_GAIN && (
-          <div className="col-span-2 flex items-center justify-between">
-            <span className="text-[var(--color-text-muted)]">累计爬升</span>
-            <span className="font-[var(--font-mono)] font-semibold text-[var(--color-text-primary)] tabular-nums">
-              {summary.totalElevationGain} m
-            </span>
-          </div>
+          <>
+            <span>·</span>
+            <span>+{summary.totalElevationGain}M</span>
+          </>
         )}
       </div>
 
       {year !== 'Total' && hovered && YearSVG && GithubYearSVG && (
         <Suspense
           fallback={
-            <div className="mt-3 text-xs text-[var(--color-text-muted)]">
-              loading...
+            <div className="editorial-mono mt-3 text-[11px] text-[var(--color-text-muted)]">
+              LOADING GRAPHICS...
             </div>
           }
         >

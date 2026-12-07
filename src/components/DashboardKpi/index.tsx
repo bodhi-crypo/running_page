@@ -1,129 +1,140 @@
 import { useMemo } from 'react';
 import { Activity, DIST_UNIT, RunIds, intComma } from '@/utils/utils';
 import { computeKpiSummary } from '@/utils/runMetrics';
+import { INFO_MESSAGE } from '@/utils/const';
 
 interface DashboardKpiProps {
   runs: Activity[];
   scopeLabel: string;
+  yearCount: number;
+  selectedYear: string;
   locateActivity: (_runIds: RunIds) => void;
 }
 
 const DashboardKpi = ({
   runs,
   scopeLabel,
+  yearCount,
+  selectedYear,
   locateActivity,
 }: DashboardKpiProps) => {
   const kpi = useMemo(() => computeKpiSummary(runs), [runs]);
-
-  const cards = [
-    {
-      id: 'distance',
-      label: `${scopeLabel} 总跑量`,
-      value: intComma(kpi.totalDistance.toFixed(1)),
-      unit: DIST_UNIT,
-      sub: `累计用时 ${kpi.totalHours.toFixed(1)} 小时`,
-      accentColor: 'var(--color-primary)',
-    },
-    {
-      id: 'count',
-      label: '跑步次数',
-      value: intComma(String(kpi.runCount)),
-      unit: '次',
-      sub: `场均 ${kpi.avgDistance.toFixed(2)} ${DIST_UNIT}`,
-      accentColor: 'var(--color-accent-emerald)',
-    },
-    {
-      id: 'pace',
-      label: '平均配速',
-      value: kpi.averagePace,
-      unit: `/${DIST_UNIT}`,
-      sub: kpi.averageHeartRate
-        ? `平均心率 ${kpi.averageHeartRate} bpm`
-        : '暂无心率记录',
-      accentColor: 'var(--color-accent-pace)',
-    },
-    {
-      id: 'longest',
-      label: '最长单次',
-      value: kpi.longestDistance.toFixed(2),
-      unit: DIST_UNIT,
-      sub: kpi.longestRun
-        ? `${kpi.longestRun.start_date_local.slice(0, 10)} · 点击定位`
-        : '暂无记录',
-      accentColor: 'var(--color-accent-amber)',
-      onClick: kpi.longestRun
-        ? () => locateActivity([kpi.longestRun!.run_id])
-        : undefined,
-    },
-    {
-      id: 'streak',
-      label: '最长连跑',
-      value: String(kpi.maxStreak),
-      unit: '天',
-      sub: kpi.averageHeartRate
-        ? `心率均值 ${kpi.averageHeartRate} bpm`
-        : '持续保持节奏',
-      accentColor: 'var(--color-accent-hr)',
-    },
-  ];
+  const infoText = useMemo(
+    () => INFO_MESSAGE(yearCount, selectedYear),
+    [yearCount, selectedYear]
+  );
 
   return (
-    <section
-      aria-label="核心跑步指标概览"
-      className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4"
-    >
-      {cards.map((card) => {
-        const clickable = Boolean(card.onClick);
-        return (
-          <div
-            key={card.id}
-            onClick={card.onClick}
-            role={clickable ? 'button' : undefined}
-            tabIndex={clickable ? 0 : undefined}
-            onKeyDown={
-              clickable
-                ? (e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      card.onClick?.();
-                    }
-                  }
-                : undefined
-            }
-            className={`dashboard-card group relative overflow-hidden p-4 sm:p-5 ${
-              clickable
-                ? 'cursor-pointer hover:-translate-y-0.5 hover:border-[var(--color-border-strong)]'
-                : ''
-            }`}
-          >
-            <span
-              className="absolute inset-x-0 top-0 h-[3px] opacity-85"
-              style={{ backgroundColor: card.accentColor }}
-            />
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium tracking-wide text-[var(--color-text-muted)]">
-                {card.label}
-              </span>
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: card.accentColor }}
-              />
-            </div>
-            <div className="mt-2.5 flex items-baseline gap-1.5 font-[var(--font-mono)] tabular-nums">
-              <span className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-[1.75rem]">
-                {card.value}
-              </span>
-              <span className="text-xs font-medium text-[var(--color-text-muted)]">
-                {card.unit}
-              </span>
-            </div>
-            <p className="mt-1.5 truncate text-xs text-[var(--color-text-muted)]">
-              {card.sub}
-            </p>
+    <div className="flex h-full flex-col justify-between py-7 lg:py-9 lg:pr-9">
+      <div>
+        <div className="editorial-kicker flex flex-wrap items-center gap-2 text-[var(--color-primary)]">
+          <span className="inline-block h-2 w-2 bg-[var(--color-primary)]" />
+          <span>
+            {selectedYear === 'Total'
+              ? 'ALL-TIME ARCHIVE'
+              : `SEASON ${scopeLabel}`}
+          </span>
+          <span className="text-[var(--color-text-muted)]">/</span>
+          <span className="text-[var(--color-text-muted)]">
+            {intComma(String(kpi.runCount))} SESSIONS LOGGED
+          </span>
+        </div>
+
+        <div className="editorial-display mt-4 text-[clamp(4.4rem,8.4vw,7.8rem)] text-[var(--color-text-primary)] tabular-nums">
+          {intComma(kpi.totalDistance.toFixed(1))}
+        </div>
+
+        <div className="editorial-mono mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tracking-[0.14em] text-[var(--color-text-muted)] uppercase">
+          <span>{DIST_UNIT === 'km' ? 'KILOMETERS' : 'MILES'} COVERED</span>
+          <span>·</span>
+          <span className="tabular-nums">{kpi.totalHours.toFixed(1)} HRS</span>
+          <span>·</span>
+          <span className="tabular-nums">
+            AVG {kpi.avgDistance.toFixed(2)} {DIST_UNIT}/RUN
+          </span>
+        </div>
+
+        <p className="mt-5 max-w-md text-sm leading-relaxed text-[var(--color-text-muted)]">
+          {infoText}
+        </p>
+      </div>
+
+      <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-5 border-t border-[var(--color-border)] pt-6 sm:grid-cols-4">
+        <div>
+          <div className="editorial-kicker text-[var(--color-text-muted)]">
+            AVG PACE
           </div>
-        );
-      })}
-    </section>
+          <div className="editorial-mono mt-1.5 text-xl font-bold text-[var(--color-text-primary)] tabular-nums sm:text-2xl">
+            {kpi.averagePace}
+          </div>
+          <div className="editorial-mono mt-0.5 text-[10px] tracking-wider text-[var(--color-text-muted)] uppercase">
+            MIN/{DIST_UNIT}
+          </div>
+        </div>
+
+        <div>
+          <div className="editorial-kicker text-[var(--color-text-muted)]">
+            AVG HR
+          </div>
+          <div className="editorial-mono mt-1.5 text-xl font-bold text-[var(--color-text-primary)] tabular-nums sm:text-2xl">
+            {kpi.averageHeartRate ?? '--'}
+          </div>
+          <div className="editorial-mono mt-0.5 text-[10px] tracking-wider text-[var(--color-text-muted)] uppercase">
+            BPM MEAN
+          </div>
+        </div>
+
+        <div
+          onClick={
+            kpi.longestRun
+              ? () => locateActivity([kpi.longestRun!.run_id])
+              : undefined
+          }
+          role={kpi.longestRun ? 'button' : undefined}
+          tabIndex={kpi.longestRun ? 0 : undefined}
+          onKeyDown={
+            kpi.longestRun
+              ? (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    locateActivity([kpi.longestRun!.run_id]);
+                  }
+                }
+              : undefined
+          }
+          className={kpi.longestRun ? 'group cursor-pointer' : undefined}
+        >
+          <div className="editorial-kicker flex items-center gap-1 text-[var(--color-text-muted)]">
+            <span>LONGEST</span>
+            {kpi.longestRun && (
+              <span className="text-[var(--color-primary)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                ↗
+              </span>
+            )}
+          </div>
+          <div className="editorial-mono mt-1.5 text-xl font-bold text-[var(--color-primary)] tabular-nums sm:text-2xl">
+            {kpi.longestDistance.toFixed(2)}
+          </div>
+          <div className="editorial-mono mt-0.5 text-[10px] tracking-wider text-[var(--color-text-muted)] uppercase">
+            {kpi.longestRun
+              ? kpi.longestRun.start_date_local.slice(0, 10)
+              : DIST_UNIT}
+          </div>
+        </div>
+
+        <div>
+          <div className="editorial-kicker text-[var(--color-text-muted)]">
+            STREAK
+          </div>
+          <div className="editorial-mono mt-1.5 text-xl font-bold text-[var(--color-text-primary)] tabular-nums sm:text-2xl">
+            {kpi.maxStreak}D
+          </div>
+          <div className="editorial-mono mt-0.5 text-[10px] tracking-wider text-[var(--color-text-muted)] uppercase">
+            MAX CONSEC.
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

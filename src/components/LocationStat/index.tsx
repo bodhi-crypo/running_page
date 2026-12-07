@@ -18,22 +18,23 @@ const LocationStat = ({
   changeCity,
   changeTitle,
 }: ILocationStatProps) => (
-  <div className="flex w-full flex-col gap-3.5">
-    <div className="dashboard-card p-4 sm:p-5">
-      <div className="mb-1.5 flex items-center gap-2">
-        <span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" />
-        <span className="text-xs font-semibold tracking-wider text-[var(--color-text-muted)] uppercase">
-          足迹与城市
-        </span>
+  <div className="w-full">
+    <div className="mb-4 border-b-2 border-[var(--color-border-strong)] pb-3">
+      <div className="editorial-kicker text-[var(--color-primary)]">
+        GEOGRAPHY
       </div>
-      <p className="text-sm leading-relaxed text-[var(--color-text-muted)]">
-        {CHINESE_LOCATION_INFO_MESSAGE_FIRST}。
-        <br />
-        {CHINESE_LOCATION_INFO_MESSAGE_SECOND}。
-      </p>
+      <h2 className="editorial-section-title mt-1 text-[var(--color-text-primary)]">
+        Footprint Atlas
+      </h2>
     </div>
 
-    <div className="dashboard-card p-4 sm:p-5">
+    <p className="mb-5 text-sm leading-relaxed text-[var(--color-text-muted)]">
+      {CHINESE_LOCATION_INFO_MESSAGE_FIRST}。
+      <br />
+      {CHINESE_LOCATION_INFO_MESSAGE_SECOND}。
+    </p>
+
+    <div className="border-t border-[var(--color-border)] py-4">
       <LocationSummary />
       <CitiesStat onClick={changeCity} />
       <PeriodStat onClick={changeTitle} />

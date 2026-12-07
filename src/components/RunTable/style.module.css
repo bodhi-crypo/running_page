@@ -10,35 +10,34 @@
   color: var(--color-text-primary);
   background-color: transparent;
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   border-collapse: collapse;
   table-layout: auto;
 }
 
 .runTable thead {
-  background-color: var(--color-surface-elevated);
   color: var(--color-text-muted);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border-strong);
 }
 
 .runTable thead th {
-  padding: 0.7rem 0.9rem;
+  padding: 0.65rem 0.7rem;
   white-space: nowrap;
   text-align: right;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .runTable thead th:first-child {
   text-align: left;
-  padding-left: 1.25rem;
+  padding-left: 0.5rem;
 }
 
 .runTable thead th:last-child {
-  padding-right: 1.25rem;
+  padding-right: 0.5rem;
 }
 
 .sortableHeader {
@@ -54,32 +53,28 @@
 
 .sortArrow {
   margin-left: 0.25rem;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
 }
 
 .runRow {
   cursor: pointer;
   border-bottom: 1px solid var(--color-border);
-  transition: background-color 0.15s ease;
-}
-
-.runRow:last-child {
-  border-bottom: none;
+  transition: background-color 0.12s ease;
 }
 
 .runRow td {
-  padding: 0.72rem 0.9rem;
+  padding: 0.75rem 0.7rem;
   white-space: nowrap;
   text-align: right;
 }
 
 .runRow td:first-child {
   text-align: left;
-  padding-left: 1.25rem;
+  padding-left: 0.5rem;
 }
 
 .runRow td:last-child {
-  padding-right: 1.25rem;
+  padding-right: 0.5rem;
 }
 
 .runRow:hover {
@@ -87,7 +82,7 @@
 }
 
 .selected {
-  background-color: var(--color-brand-soft) !important;
+  background-color: var(--color-surface-elevated) !important;
   box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
@@ -97,7 +92,7 @@
 
 .runTitleCell {
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-text-primary);
   max-width: 240px;
   overflow: hidden;
@@ -105,41 +100,32 @@
 }
 
 .distanceCell {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-primary);
 }
 
 .paceCell {
-  color: var(--color-accent-pace);
+  color: var(--color-primary);
+  font-weight: 600;
 }
 
 .hrCell {
-  color: var(--color-accent-hr);
+  color: var(--color-text-primary);
 }
 
 .runDate {
   color: var(--color-run-date);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
 }
 
 @media only screen and (max-width: 768px) {
   .runTable {
-    min-width: 620px;
-    font-size: 0.8rem;
+    min-width: 600px;
+    font-size: 0.76rem;
   }
 
   .runTable thead th,
   .runRow td {
-    padding: 0.6rem 0.6rem;
-  }
-
-  .runTable thead th:first-child,
-  .runRow td:first-child {
-    padding-left: 0.9rem;
-  }
-
-  .runTable thead th:last-child,
-  .runRow td:last-child {
-    padding-right: 0.9rem;
+    padding: 0.6rem 0.45rem;
   }
 }

@@ -22,43 +22,52 @@ interface ActivityChartProps {
 
 const ActivityChart = ({ data, yAxisMax, yAxisTicks }: ActivityChartProps) => (
   <ResponsiveContainer width="100%" height="100%">
-    <BarChart data={data} margin={{ top: 14, right: 10, left: -24, bottom: 2 }}>
+    <BarChart data={data} margin={{ top: 12, right: 8, left: -24, bottom: 2 }}>
       <CartesianGrid
-        strokeDasharray="3 3"
+        strokeDasharray="2 4"
         vertical={false}
         stroke="var(--color-border)"
       />
       <XAxis
         dataKey="day"
-        axisLine={false}
+        axisLine={{ stroke: 'var(--color-border-strong)' }}
         tickLine={false}
-        tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }}
+        tick={{
+          fill: 'var(--color-text-muted)',
+          fontSize: 10,
+          fontFamily: 'var(--font-mono)',
+        }}
       />
       <YAxis
         domain={[0, yAxisMax]}
         ticks={yAxisTicks}
         axisLine={false}
         tickLine={false}
-        tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }}
+        tick={{
+          fill: 'var(--color-text-muted)',
+          fontSize: 10,
+          fontFamily: 'var(--font-mono)',
+        }}
       />
       <Tooltip
-        cursor={{ fill: 'var(--color-surface-hover)', opacity: 0.5 }}
-        formatter={(value) => [`${value} ${DIST_UNIT}`, '距离']}
+        cursor={{ fill: 'var(--color-surface-hover)', opacity: 0.6 }}
+        formatter={(value) => [`${value} ${DIST_UNIT}`, 'DIST']}
         contentStyle={{
-          backgroundColor: 'var(--color-surface)',
+          backgroundColor: 'var(--color-background)',
           border: '1px solid var(--color-border-strong)',
-          borderRadius: '10px',
+          borderRadius: '0px',
           color: 'var(--color-text-primary)',
-          fontSize: '12px',
-          boxShadow: 'var(--shadow-card)',
+          fontFamily: 'var(--font-mono)',
+          fontSize: '11px',
+          boxShadow: 'none',
         }}
-        labelStyle={{ color: 'var(--color-primary)', fontWeight: 600 }}
+        labelStyle={{ color: 'var(--color-primary)', fontWeight: 700 }}
       />
       <Bar
         dataKey="distance"
         fill="var(--color-primary)"
-        radius={[4, 4, 0, 0]}
-        maxBarSize={18}
+        radius={[0, 0, 0, 0]}
+        maxBarSize={16}
       />
     </BarChart>
   </ResponsiveContainer>

@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import YearStat from '@/components/YearStat';
 import useActivities from '@/hooks/useActivities';
-import { INFO_MESSAGE } from '@/utils/const';
 
 const YearsStat = ({
   year,
@@ -20,25 +19,23 @@ const YearsStat = ({
     return updatedYears;
   }, [years, year]);
 
-  const infoMessage = useMemo(() => {
-    return INFO_MESSAGE(years.length, year);
-  }, [years.length, year]);
-
   return (
-    <div className="flex w-full flex-col gap-3.5">
-      <div className="dashboard-card p-4 sm:p-5">
-        <div className="mb-1.5 flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" />
-          <span className="text-xs font-semibold tracking-wider text-[var(--color-text-muted)] uppercase">
-            年度概览
-          </span>
+    <div className="w-full">
+      <div className="mb-4 flex items-end justify-between border-b-2 border-[var(--color-border-strong)] pb-3">
+        <div>
+          <div className="editorial-kicker text-[var(--color-primary)]">
+            CHRONOLOGY
+          </div>
+          <h2 className="editorial-section-title mt-1 text-[var(--color-text-primary)]">
+            Annual Index
+          </h2>
         </div>
-        <p className="text-sm leading-relaxed text-[var(--color-text-muted)]">
-          {infoMessage}
-        </p>
+        <span className="editorial-mono text-[11px] tracking-[0.1em] text-[var(--color-text-muted)] uppercase">
+          {years.length} YEARS
+        </span>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col">
         {yearsArrayUpdate.map((yearItem) => (
           <YearStat
             key={yearItem}

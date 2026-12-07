@@ -30,10 +30,10 @@ const MAP_LAYER_LIST = [
 // styling: set to `true` if you want dash-line route
 const USE_DASH_LINE = true;
 // styling: route line opacity: [0, 1]
-const LINE_OPACITY = 0.4;
+const LINE_OPACITY = 0.55;
 // styling: map height - responsive design
 // Use smaller height on mobile devices for better user experience
-const MAP_HEIGHT = window.innerWidth <= 768 ? 250 : 600;
+const MAP_HEIGHT = window.innerWidth <= 768 ? 300 : 520;
 //set to `false` if you want to hide the road label characters
 const ROAD_LABEL_DISPLAY = true;
 // updated on 2024/11/17: privacy mode is set to true by default
@@ -171,46 +171,38 @@ const dark_vanilla = 'rgb(228,212,220)';
 // If your map has an offset please change this line
 // issues #92 and #198
 export const NEED_FIX_MAP = false;
-export const MAIN_COLOR = nike;
-export const PROVINCE_FILL_COLOR = '#47b8e0';
+export const MAIN_COLOR = '#ff4d1c';
+export const PROVINCE_FILL_COLOR = '#e8451e';
 export const COUNTRY_FILL_COLOR = dark_vanilla;
 
-// Static color constants
-export const RUN_COLOR_LIGHT = '#47b8e0';
-export const RUN_COLOR_DARK = MAIN_COLOR;
+// Static color constants (Swiss Editorial racing vermilion)
+export const RUN_COLOR_LIGHT = '#e8451e';
+export const RUN_COLOR_DARK = '#ff4d1c';
 
 // Single run animation colors
-export const SINGLE_RUN_COLOR_LIGHT = '#52c41a'; // Green for light theme
-export const SINGLE_RUN_COLOR_DARK = '#ff4d4f'; // Red for dark theme
+export const SINGLE_RUN_COLOR_LIGHT = '#111110'; // Ink black for light editorial map
+export const SINGLE_RUN_COLOR_DARK = '#ffbe0b'; // Signal gold for dark editorial map
 
 // Helper function to get theme-aware RUN_COLOR
 export const getRuntimeRunColor = (): string => {
-  if (typeof window === 'undefined') return RUN_COLOR_DARK;
+  if (typeof window === 'undefined') return RUN_COLOR_LIGHT;
 
   const dataTheme = document.documentElement.getAttribute('data-theme');
   const savedTheme = localStorage.getItem('theme');
 
-  // Determine current theme (default to dark)
-  const isDark =
-    dataTheme === 'dark' ||
-    (!dataTheme && savedTheme === 'dark') ||
-    (!dataTheme && !savedTheme);
+  const isDark = dataTheme === 'dark' || (!dataTheme && savedTheme === 'dark');
 
   return isDark ? RUN_COLOR_DARK : RUN_COLOR_LIGHT;
 };
 
 // Helper function to get theme-aware SINGLE_RUN_COLOR
 export const getRuntimeSingleRunColor = (): string => {
-  if (typeof window === 'undefined') return SINGLE_RUN_COLOR_DARK;
+  if (typeof window === 'undefined') return SINGLE_RUN_COLOR_LIGHT;
 
   const dataTheme = document.documentElement.getAttribute('data-theme');
   const savedTheme = localStorage.getItem('theme');
 
-  // Determine current theme (default to dark)
-  const isDark =
-    dataTheme === 'dark' ||
-    (!dataTheme && savedTheme === 'dark') ||
-    (!dataTheme && !savedTheme);
+  const isDark = dataTheme === 'dark' || (!dataTheme && savedTheme === 'dark');
 
   return isDark ? SINGLE_RUN_COLOR_DARK : SINGLE_RUN_COLOR_LIGHT;
 };
@@ -229,7 +221,8 @@ export const INDOOR_COLOR = '#8899aa';
 export const MAP_TILE_VENDOR = 'mapcn';
 
 // map tiles style name, see MAP_TILE_STYLES for more details
-export const MAP_TILE_STYLE_LIGHT = 'osm-bright';
+// osm-liberty uses Carto Positron minimal monochrome basemap (ideal for editorial aesthetic)
+export const MAP_TILE_STYLE_LIGHT = 'osm-liberty';
 export const MAP_TILE_STYLE_DARK = 'dark-matter';
 
 // access token. you can apply a new one, it's free.

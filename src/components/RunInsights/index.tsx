@@ -3,6 +3,7 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  Cell,
   LineChart,
   Line,
   XAxis,
@@ -15,7 +16,6 @@ import {
   computeMonthlySeries,
   computePaceHrSeries,
   computePersonalRecords,
-  type PersonalRecordItem,
 } from '@/utils/runMetrics';
 
 interface RunInsightsProps {
@@ -26,14 +26,6 @@ interface RunInsightsProps {
 }
 
 type InsightTab = 'monthly' | 'paceHr' | 'pr';
-
-const ACCENT_MAP: Record<PersonalRecordItem['accent'], string> = {
-  brand: 'var(--color-primary)',
-  pace: 'var(--color-accent-pace)',
-  amber: 'var(--color-accent-amber)',
-  hr: 'var(--color-accent-hr)',
-  emerald: 'var(--color-accent-emerald)',
-};
 
 const formatPaceMinutes = (val: number) => {
   if (!Number.isFinite(val) || val <= 0) return '--';
@@ -57,6 +49,11 @@ const RunInsights = ({
     [runs, year]
   );
 
+  const peakMonthlyDistance = useMemo(
+    () => monthlyData.reduce((m, cur) => Math.max(m, cur.distance), 0),
+    [monthlyData]
+  );
+
   const paceHrData = useMemo(() => computePaceHrSeries(runs, 30), [runs]);
 
   const hasHeartRate = useMemo(
@@ -69,36 +66,30 @@ const RunInsights = ({
     [allActivities, prScope, runs]
   );
 
-  const tabs: { id: InsightTab; label: string }[] = [
+  const tabs: { id: InsightTab; num: string; label: string }[] = [
     {
       id: 'monthly',
+      num: '01',
       label: year === 'Total' ? '近 12 月跑量' : `${year} 月度跑量`,
     },
-    { id: 'paceHr', label: '配速与心率趋势' },
-    { id: 'pr', label: '个人最佳 PR' },
+    { id: 'paceHr', num: '02', label: '配速与心率' },
+    { id: 'pr', num: '03', label: '个人最佳 PR' },
   ];
 
   return (
-    <section className="dashboard-card mt-5 p-4 sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <section className="pb-8">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[var(--color-border-strong)] pb-3">
         <div>
-          <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
-            数据洞察
+          <div className="editorial-kicker text-[var(--color-primary)]">
+            TELEMETRY & RECORDS
+          </div>
+          <h2 className="editorial-section-title mt-1 text-[var(--color-text-primary)]">
+            Data Insights
           </h2>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            {activeTab === 'monthly' &&
-              (year === 'Total'
-                ? '最近 12 个活跃月份的跑量分布'
-                : `${year} 年各月跑量与次数统计`)}
-            {activeTab === 'paceHr' &&
-              `最近 ${paceHrData.length} 次有效跑步的平均配速与心率变化`}
-            {activeTab === 'pr' &&
-              '点击带定位标识的纪录可在地图高亮回放该次路线'}
-          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl bg-[var(--color-surface-elevated)] p-1">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-4">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -106,12 +97,13 @@ const RunInsights = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                  className={`editorial-mono cursor-pointer border-b-2 pb-1 text-xs font-semibold tracking-[0.08em] uppercase transition-colors ${
                     active
-                      ? 'bg-[var(--color-surface)] text-[var(--color-primary)] shadow-sm'
-                      : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
+                      ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+                      : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
+                  <span className="mr-1 opacity-60">{tab.num}/</span>
                   {tab.label}
                 </button>
               );
@@ -119,28 +111,28 @@ const RunInsights = ({
           </div>
 
           {activeTab === 'pr' && (
-            <div className="inline-flex rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-0.5 text-[11px]">
+            <div className="editorial-mono inline-flex border border-[var(--color-border-strong)] text-[11px]">
               <button
                 type="button"
                 onClick={() => setPrScope('all')}
-                className={`cursor-pointer rounded-md px-2 py-1 font-medium transition-colors ${
+                className={`cursor-pointer px-2.5 py-1 font-semibold uppercase transition-colors ${
                   prScope === 'all'
-                    ? 'bg-[var(--color-surface)] text-[var(--color-text-primary)]'
-                    : 'text-[var(--color-text-muted)]'
+                    ? 'bg-[var(--color-border-strong)] text-[var(--color-background)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
-                历史全部
+                ALL-TIME
               </button>
               <button
                 type="button"
                 onClick={() => setPrScope('current')}
-                className={`cursor-pointer rounded-md px-2 py-1 font-medium transition-colors ${
+                className={`cursor-pointer px-2.5 py-1 font-semibold uppercase transition-colors ${
                   prScope === 'current'
-                    ? 'bg-[var(--color-surface)] text-[var(--color-text-primary)]'
-                    : 'text-[var(--color-text-muted)]'
+                    ? 'bg-[var(--color-border-strong)] text-[var(--color-background)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
-                当前视图
+                CURRENT
               </button>
             </div>
           )}
@@ -148,174 +140,241 @@ const RunInsights = ({
       </div>
 
       {activeTab === 'monthly' && (
-        <div className="h-[230px] w-full">
-          {monthlyData.length > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={monthlyData}
-                margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="var(--color-border)"
-                />
-                <XAxis
-                  dataKey="label"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
-                  unit={DIST_UNIT === 'km' ? '' : ''}
-                />
-                <Tooltip
-                  cursor={{
-                    fill: 'var(--color-surface-elevated)',
-                    opacity: 0.6,
-                  }}
-                  contentStyle={{
-                    backgroundColor: 'var(--color-surface)',
-                    border: '1px solid var(--color-border-strong)',
-                    borderRadius: '12px',
-                    color: 'var(--color-text-primary)',
-                    fontSize: '12px',
-                    boxShadow: 'var(--shadow-card)',
-                  }}
-                  formatter={(value, _name, props) => {
-                    const count =
-                      (props?.payload as { count?: number } | undefined)
-                        ?.count ?? 0;
-                    return [`${value} ${DIST_UNIT} (${count} 次)`, '跑量'];
-                  }}
-                />
-                <Bar
-                  dataKey="distance"
-                  fill="var(--color-primary)"
-                  radius={[6, 6, 0, 0]}
-                  maxBarSize={36}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="flex h-full items-center justify-center text-sm text-[var(--color-text-muted)]">
-              暂无月度跑量数据
-            </div>
-          )}
+        <div>
+          <div className="editorial-mono mb-3 flex items-center justify-between text-[11px] tracking-[0.08em] text-[var(--color-text-muted)] uppercase">
+            <span>
+              {year === 'Total'
+                ? 'RECENT 12 ACTIVE MONTHS'
+                : `${year} MONTHLY DISTANCE DISTRIBUTION`}
+            </span>
+            {peakMonthlyDistance > 0 && (
+              <span className="text-[var(--color-primary)] tabular-nums">
+                PEAK {peakMonthlyDistance.toFixed(1)} {DIST_UNIT}
+              </span>
+            )}
+          </div>
+          <div className="h-[220px] w-full">
+            {monthlyData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={monthlyData}
+                  margin={{ top: 8, right: 6, left: -20, bottom: 0 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="2 4"
+                    vertical={false}
+                    stroke="var(--color-border)"
+                  />
+                  <XAxis
+                    dataKey="label"
+                    axisLine={{ stroke: 'var(--color-border-strong)' }}
+                    tickLine={false}
+                    tick={{
+                      fill: 'var(--color-text-muted)',
+                      fontSize: 11,
+                      fontFamily: 'var(--font-mono)',
+                    }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{
+                      fill: 'var(--color-text-muted)',
+                      fontSize: 11,
+                      fontFamily: 'var(--font-mono)',
+                    }}
+                  />
+                  <Tooltip
+                    cursor={{
+                      fill: 'var(--color-surface-elevated)',
+                      opacity: 0.75,
+                    }}
+                    contentStyle={{
+                      backgroundColor: 'var(--color-background)',
+                      border: '1px solid var(--color-border-strong)',
+                      borderRadius: '0px',
+                      color: 'var(--color-text-primary)',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '12px',
+                      boxShadow: 'none',
+                    }}
+                    formatter={(value, _name, props) => {
+                      const count =
+                        (props?.payload as { count?: number } | undefined)
+                          ?.count ?? 0;
+                      return [`${value} ${DIST_UNIT} · ${count} RUNS`, 'VOL'];
+                    }}
+                  />
+                  <Bar dataKey="distance" radius={[0, 0, 0, 0]} maxBarSize={34}>
+                    {monthlyData.map((entry) => (
+                      <Cell
+                        key={entry.label}
+                        fill={
+                          entry.distance === peakMonthlyDistance &&
+                          peakMonthlyDistance > 0
+                            ? 'var(--color-primary)'
+                            : 'var(--color-text-primary)'
+                        }
+                        fillOpacity={
+                          entry.distance === peakMonthlyDistance &&
+                          peakMonthlyDistance > 0
+                            ? 1
+                            : 0.35
+                        }
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="editorial-mono flex h-full items-center justify-center text-xs text-[var(--color-text-muted)] uppercase">
+                NO MONTHLY DATA
+              </div>
+            )}
+          </div>
         </div>
       )}
 
       {activeTab === 'paceHr' && (
-        <div className="h-[230px] w-full">
-          {paceHrData.length > 1 ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={paceHrData}
-                margin={{
-                  top: 10,
-                  right: hasHeartRate ? 8 : 16,
-                  left: -12,
-                  bottom: 0,
-                }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="var(--color-border)"
-                />
-                <XAxis
-                  dataKey="dateLabel"
-                  axisLine={false}
-                  tickLine={false}
-                  minTickGap={22}
-                  tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
-                />
-                <YAxis
-                  yAxisId="pace"
-                  reversed
-                  domain={['auto', 'auto']}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v) => formatPaceMinutes(Number(v))}
-                  tick={{ fill: 'var(--color-accent-pace)', fontSize: 11 }}
-                />
-                {hasHeartRate && (
+        <div>
+          <div className="editorial-mono mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-[0.08em] text-[var(--color-text-muted)] uppercase">
+            <span>
+              LAST {paceHrData.length} VALID RUNS · PACE VS HEART RATE
+            </span>
+            <div className="flex items-center gap-4">
+              <span className="flex items-center gap-1.5 text-[var(--color-text-primary)]">
+                <span className="inline-block h-[2px] w-4 bg-[var(--color-text-primary)]" />
+                PACE
+              </span>
+              {hasHeartRate && (
+                <span className="flex items-center gap-1.5 text-[var(--color-primary)]">
+                  <span className="inline-block h-[2px] w-4 border-t-2 border-dashed border-[var(--color-primary)]" />
+                  BPM
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="h-[220px] w-full">
+            {paceHrData.length > 1 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={paceHrData}
+                  margin={{
+                    top: 8,
+                    right: hasHeartRate ? 6 : 12,
+                    left: -14,
+                    bottom: 0,
+                  }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="2 4"
+                    vertical={false}
+                    stroke="var(--color-border)"
+                  />
+                  <XAxis
+                    dataKey="dateLabel"
+                    axisLine={{ stroke: 'var(--color-border-strong)' }}
+                    tickLine={false}
+                    minTickGap={24}
+                    tick={{
+                      fill: 'var(--color-text-muted)',
+                      fontSize: 11,
+                      fontFamily: 'var(--font-mono)',
+                    }}
+                  />
                   <YAxis
-                    yAxisId="hr"
-                    orientation="right"
+                    yAxisId="pace"
+                    reversed
                     domain={['auto', 'auto']}
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: 'var(--color-accent-hr)', fontSize: 11 }}
+                    tickFormatter={(v) => formatPaceMinutes(Number(v))}
+                    tick={{
+                      fill: 'var(--color-text-primary)',
+                      fontSize: 11,
+                      fontFamily: 'var(--font-mono)',
+                    }}
                   />
-                )}
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'var(--color-surface)',
-                    border: '1px solid var(--color-border-strong)',
-                    borderRadius: '12px',
-                    color: 'var(--color-text-primary)',
-                    fontSize: '12px',
-                    boxShadow: 'var(--shadow-card)',
-                  }}
-                  labelFormatter={(_label, payload) => {
-                    const item = payload?.[0]?.payload as
-                      | { fullDate?: string; distance?: number }
-                      | undefined;
-                    return item
-                      ? `${item.fullDate} · ${item.distance} ${DIST_UNIT}`
-                      : String(_label);
-                  }}
-                  formatter={(value, name) => {
-                    if (name === 'paceMinutes') {
-                      return [
-                        `${formatPaceMinutes(Number(value))} /${DIST_UNIT}`,
-                        '平均配速',
-                      ];
-                    }
-                    return [`${value} bpm`, '平均心率'];
-                  }}
-                />
-                <Line
-                  yAxisId="pace"
-                  type="monotone"
-                  dataKey="paceMinutes"
-                  stroke="var(--color-accent-pace)"
-                  strokeWidth={2.2}
-                  dot={{ r: 2.5, fill: 'var(--color-accent-pace)' }}
-                  activeDot={{ r: 5 }}
-                />
-                {hasHeartRate && (
+                  {hasHeartRate && (
+                    <YAxis
+                      yAxisId="hr"
+                      orientation="right"
+                      domain={['auto', 'auto']}
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{
+                        fill: 'var(--color-primary)',
+                        fontSize: 11,
+                        fontFamily: 'var(--font-mono)',
+                      }}
+                    />
+                  )}
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--color-background)',
+                      border: '1px solid var(--color-border-strong)',
+                      borderRadius: '0px',
+                      color: 'var(--color-text-primary)',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '12px',
+                      boxShadow: 'none',
+                    }}
+                    labelFormatter={(_label, payload) => {
+                      const item = payload?.[0]?.payload as
+                        | { fullDate?: string; distance?: number }
+                        | undefined;
+                      return item
+                        ? `${item.fullDate} · ${item.distance} ${DIST_UNIT}`
+                        : String(_label);
+                    }}
+                    formatter={(value, name) => {
+                      if (name === 'paceMinutes') {
+                        return [
+                          `${formatPaceMinutes(Number(value))} /${DIST_UNIT}`,
+                          'PACE',
+                        ];
+                      }
+                      return [`${value} BPM`, 'HR'];
+                    }}
+                  />
                   <Line
-                    yAxisId="hr"
+                    yAxisId="pace"
                     type="monotone"
-                    dataKey="heartRate"
-                    stroke="var(--color-accent-hr)"
+                    dataKey="paceMinutes"
+                    stroke="var(--color-text-primary)"
                     strokeWidth={2}
-                    strokeDasharray="4 3"
-                    dot={false}
+                    dot={{ r: 2.5, fill: 'var(--color-text-primary)' }}
                     activeDot={{ r: 4 }}
-                    connectNulls
                   />
-                )}
-              </LineChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="flex h-full items-center justify-center text-sm text-[var(--color-text-muted)]">
-              当前视图有效跑步记录不足，无法绘制趋势图
-            </div>
-          )}
+                  {hasHeartRate && (
+                    <Line
+                      yAxisId="hr"
+                      type="monotone"
+                      dataKey="heartRate"
+                      stroke="var(--color-primary)"
+                      strokeWidth={1.8}
+                      strokeDasharray="4 3"
+                      dot={false}
+                      activeDot={{ r: 4 }}
+                      connectNulls
+                    />
+                  )}
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="editorial-mono flex h-full items-center justify-center text-xs text-[var(--color-text-muted)] uppercase">
+                NOT ENOUGH DATA POINTS
+              </div>
+            )}
+          </div>
         </div>
       )}
 
       {activeTab === 'pr' && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {prRecords.map((item) => {
+        <div className="grid grid-cols-1 border-t border-[var(--color-border)] sm:grid-cols-2">
+          {prRecords.map((item, idx) => {
             const clickable = item.runId !== undefined;
-            const accent = ACCENT_MAP[item.accent];
+            const isLeftCol = idx % 2 === 0;
             return (
               <div
                 key={item.id}
@@ -334,39 +393,49 @@ const RunInsights = ({
                       }
                     : undefined
                 }
-                className={`rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3.5 transition-all ${
+                className={`group flex items-baseline justify-between gap-4 border-b border-[var(--color-border)] px-3 py-4 transition-colors ${
+                  isLeftCol ? 'sm:border-r sm:pr-5' : 'sm:pl-5'
+                } ${
                   clickable
-                    ? 'cursor-pointer hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-hover)]'
+                    ? 'cursor-pointer hover:bg-[var(--color-surface-elevated)]'
                     : ''
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[var(--color-text-muted)]">
-                    {item.label}
-                  </span>
-                  {clickable && (
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="editorial-mono text-[10px] font-semibold text-[var(--color-text-muted)]">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="text-sm font-medium text-[var(--color-text-primary)]">
+                      {item.label}
+                    </span>
+                  </div>
+                  <p className="editorial-mono mt-1 truncate text-[11px] text-[var(--color-text-muted)]">
+                    {item.subtitle}
+                  </p>
+                </div>
+
+                <div className="shrink-0 text-right">
+                  <div className="editorial-mono flex items-baseline justify-end gap-1 tabular-nums">
                     <span
-                      className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-                      style={{
-                        color: accent,
-                        backgroundColor: 'var(--color-surface)',
-                      }}
+                      className={`text-xl font-bold ${
+                        idx === 0
+                          ? 'text-[var(--color-primary)]'
+                          : 'text-[var(--color-text-primary)]'
+                      }`}
                     >
-                      定位
+                      {item.value}
+                    </span>
+                    <span className="text-[11px] text-[var(--color-text-muted)]">
+                      {item.unit}
+                    </span>
+                  </div>
+                  {clickable && (
+                    <span className="editorial-mono text-[10px] tracking-wider text-[var(--color-primary)] uppercase opacity-75 group-hover:opacity-100">
+                      LOCATE ↗
                     </span>
                   )}
                 </div>
-                <div className="mt-2 flex items-baseline gap-1 font-[var(--font-mono)] tabular-nums">
-                  <span className="text-xl font-bold" style={{ color: accent }}>
-                    {item.value}
-                  </span>
-                  <span className="text-xs text-[var(--color-text-muted)]">
-                    {item.unit}
-                  </span>
-                </div>
-                <p className="mt-1 truncate text-[11px] text-[var(--color-text-muted)]">
-                  {item.subtitle}
-                </p>
               </div>
             );
           })}

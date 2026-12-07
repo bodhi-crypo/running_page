@@ -9,7 +9,7 @@ const Layout = ({ children }: React.PropsWithChildren) => {
   return (
     <div className="min-h-screen bg-[var(--color-background)] text-[var(--color-text-primary)]">
       <Helmet>
-        <html lang="en" />
+        <html lang="zh-CN" />
         <title>{siteTitle}</title>
         <meta name="description" content={description} />
         <meta name="keywords" content="running" />
@@ -19,7 +19,7 @@ const Layout = ({ children }: React.PropsWithChildren) => {
         />
       </Helmet>
       <Header />
-      <main className="mx-auto w-full max-w-[1480px] px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-8">
+      <main className="mx-auto w-full max-w-[1440px] px-4 pb-20 sm:px-6 lg:px-10">
         {children}
       </main>
     </div>

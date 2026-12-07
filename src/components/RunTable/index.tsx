@@ -116,34 +116,34 @@ const RunTable = ({
   );
 
   return (
-    <section className="dashboard-card mt-5 overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3.5 sm:px-5">
-        <div className="flex items-center gap-2.5">
-          <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
-            跑步记录
+    <section className="pt-2">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[var(--color-border-strong)] pb-3">
+        <div>
+          <div className="editorial-kicker text-[var(--color-primary)]">
+            FIELD LOG · {displayedRuns.length}
+            {query.trim() ? ` / ${runs.length}` : ''} ENTRIES
+          </div>
+          <h2 className="editorial-section-title mt-1 text-[var(--color-text-primary)]">
+            Activity Log
           </h2>
-          <span className="rounded-full bg-[var(--color-surface-elevated)] px-2.5 py-0.5 text-xs font-[var(--font-mono)] font-medium text-[var(--color-text-muted)] tabular-nums">
-            {displayedRuns.length}
-            {query.trim() ? ` / ${runs.length}` : ''}
-          </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索名称或日期..."
+            placeholder="FILTER TITLE / DATE..."
             aria-label="搜索跑步记录"
-            className="w-44 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3 py-1.5 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:w-56"
+            className="editorial-mono w-44 border-b border-[var(--color-border-strong)] bg-transparent px-1 py-1 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:w-56"
           />
           {sortState && (
             <button
               type="button"
               onClick={() => setSortState(null)}
-              className="cursor-pointer rounded-lg border border-[var(--color-border)] px-2.5 py-1.5 text-xs text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-primary)]"
+              className="editorial-mono cursor-pointer border border-[var(--color-border-strong)] px-2 py-1 text-[10px] font-semibold tracking-wider text-[var(--color-text-primary)] uppercase transition-colors hover:bg-[var(--color-border-strong)] hover:text-[var(--color-background)]"
             >
-              重置排序
+              RESET
             </button>
           )}
         </div>
@@ -153,7 +153,7 @@ const RunTable = ({
         <table className={styles.runTable} cellSpacing="0" cellPadding="0">
           <thead>
             <tr>
-              <th>活动</th>
+              <th>SESSION</th>
               {sortKeys.map((k) => {
                 const isSorted = sortState?.key === k;
                 return (
@@ -193,9 +193,9 @@ const RunTable = ({
               <tr>
                 <td
                   colSpan={sortKeys.length + 1}
-                  className="py-10 text-center text-sm text-[var(--color-text-muted)]"
+                  className="editorial-mono py-10 text-center text-xs text-[var(--color-text-muted)] uppercase"
                 >
-                  未找到匹配的跑步记录
+                  NO MATCHING SESSIONS
                 </td>
               </tr>
             )}

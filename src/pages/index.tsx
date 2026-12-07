@@ -83,7 +83,7 @@ const useRunHashId = () =>
   useSyncExternalStore(subscribeToRunHash, getRunIdFromHash, () => null);
 
 const Index = () => {
-  const { activities, thisYear } = useActivities();
+  const { activities, thisYear, years } = useActivities();
   const themeChangeCounter = useThemeChangeCounter();
   const [year, setYear] = useState(thisYear);
   const [runIndex, setRunIndex] = useState(-1);
@@ -177,7 +177,7 @@ const Index = () => {
       }
       setCurrentFilter({ item, func });
       setRunIndex(-1);
-      setTitle(`${item} ${name} Running Heatmap`);
+      setTitle(`FIG. 01 — ${item} ${name} ROUTE OVERLAY`);
       clearRunHash();
     },
     [thisYear]
@@ -271,7 +271,6 @@ const Index = () => {
       if (existsInCurrent) {
         locateActivity([runId]);
       } else {
-        // Setting hash triggers auto year-switch and locate effect
         setRunHash(runId);
       }
     },
@@ -389,22 +388,48 @@ const Index = () => {
 
   const { theme } = useTheme();
   const scopeLabel =
-    currentFilter.item === 'Total' ? '全部累计' : currentFilter.item;
+    currentFilter.item === 'Total' ? 'ALL-TIME' : currentFilter.item;
 
   return (
     <Layout>
       <Helmet>
-        <html lang="en" data-theme={theme} />
+        <html lang="zh-CN" data-theme={theme} />
       </Helmet>
 
-      <DashboardKpi
-        runs={runs}
-        scopeLabel={scopeLabel}
-        locateActivity={locateActivity}
-      />
+      {/* Editorial Asymmetric Hero: Oversized Metric + Framed GPS Plate */}
+      <section className="grid grid-cols-1 border-b border-[var(--color-border)] lg:grid-cols-12">
+        <div className="border-b border-[var(--color-border)] lg:col-span-5 lg:border-r lg:border-b-0">
+          <DashboardKpi
+            runs={runs}
+            scopeLabel={scopeLabel}
+            yearCount={years.length}
+            selectedYear={year}
+            locateActivity={locateActivity}
+          />
+        </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <aside className="order-2 lg:order-1 lg:col-span-4">
+        <div className="py-6 lg:col-span-7 lg:py-8 lg:pl-8" id="map-container">
+          <div className="editorial-mono mb-2.5 flex items-center justify-between text-[11px] tracking-[0.12em] text-[var(--color-text-muted)] uppercase">
+            <span>FIG. 01 — GPS HEATMAP OVERLAY</span>
+            <span>{scopeLabel}</span>
+          </div>
+          <div className="border border-[var(--color-border-strong)]">
+            <RunMap
+              title={title}
+              viewState={viewState}
+              geoData={animatedGeoData}
+              setViewState={setViewState}
+              changeYear={changeYear}
+              thisYear={year}
+              animationTrigger={animationTrigger}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Editorial Lower Grid: Chronology Index + Insights & Field Log */}
+      <section className="grid grid-cols-1 lg:grid-cols-12">
+        <aside className="order-2 border-t border-[var(--color-border)] py-8 lg:order-1 lg:col-span-4 lg:border-t-0 lg:border-r lg:pr-8">
           {(viewState.zoom ?? 0) <= 3 && IS_CHINESE ? (
             <LocationStat
               changeYear={changeYear}
@@ -416,19 +441,7 @@ const Index = () => {
           )}
         </aside>
 
-        <div className="order-1 lg:order-2 lg:col-span-8" id="map-container">
-          <div className="dashboard-card overflow-hidden">
-            <RunMap
-              title={title}
-              viewState={viewState}
-              geoData={animatedGeoData}
-              setViewState={setViewState}
-              changeYear={changeYear}
-              thisYear={year}
-              animationTrigger={animationTrigger}
-            />
-          </div>
-
+        <div className="order-1 py-8 lg:order-2 lg:col-span-8 lg:pl-8">
           <RunInsights
             runs={runs}
             allActivities={activities}
@@ -437,7 +450,15 @@ const Index = () => {
           />
 
           {year === 'Total' ? (
-            <div className="dashboard-card mt-5 overflow-hidden p-4 sm:p-5">
+            <div className="border-t border-[var(--color-border)] pt-6">
+              <div className="mb-4 border-b-2 border-[var(--color-border-strong)] pb-3">
+                <div className="editorial-kicker text-[var(--color-primary)]">
+                  VISUAL ARCHIVE
+                </div>
+                <h2 className="editorial-section-title mt-1 text-[var(--color-text-primary)]">
+                  Route Matrix & Calendar
+                </h2>
+              </div>
               <SVGStat />
             </div>
           ) : (
@@ -449,7 +470,7 @@ const Index = () => {
             />
           )}
         </div>
-      </div>
+      </section>
 
       {import.meta.env.VERCEL && <Analytics />}
     </Layout>

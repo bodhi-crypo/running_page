@@ -16,17 +16,17 @@ const Stat = ({
   onClick,
 }: IStatProperties) => (
   <div
-    className={`${className} ${onClick ? 'cursor-pointer transition-opacity hover:opacity-80' : ''}`}
+    className={`${className} ${onClick ? 'cursor-pointer transition-colors hover:text-[var(--color-primary)]' : ''}`}
     onClick={onClick}
   >
     <span
-      className={`font-[var(--font-mono)] font-bold tracking-tight text-[var(--color-primary)] tabular-nums ${
+      className={`editorial-display text-[var(--color-text-primary)] tabular-nums ${
         citySize ? `text-${citySize}xl` : 'text-3xl sm:text-4xl'
       }`}
     >
       {intComma(value.toString())}
     </span>
-    <span className="ml-1.5 text-sm font-medium text-[var(--color-text-muted)]">
+    <span className="editorial-mono ml-2 text-xs font-medium tracking-wider text-[var(--color-text-muted)] uppercase">
       {description}
     </span>
   </div>
