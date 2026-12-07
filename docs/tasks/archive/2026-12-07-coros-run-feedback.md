@@ -15,8 +15,8 @@
 | 2026-11-28 | `Moderate` | 是 |
 
 - 10 条中有 9 条的 `startTimestamp × 1000` 与本地 `run_id` 精确匹配；这 9 条也通过 UTC 时间和按 UTC+8 换算的本地时间复核。12 月 6 日的活动尚不在本地数据中；本地最新活动为 12 月 4 日。
-- 10 条中没有任何高驰 `labelId` 可直接匹配本地 `run_id`。FIT 导入用活动开始时间生成毫秒 ID，见 [`track.py:160`](../../run_page/gpxtrackposter/track.py#L160) 和 [`track.py:366`](../../run_page/gpxtrackposter/track.py#L366)。
-- 原 FIT 脚本只从活动列表提取 `labelId`、`sportType`，再下载活动文件，见 [`coros_sync.py:74`](../../run_page/coros_sync.py#L74)。已经用现有高驰账号实测：网页活动列表的 `startTime` 是 Unix 秒；详情接口返回 `data.sportFeelInfo.sportNote` 和 `feelType`，12 月 6 日的备注与 MCP 返回一致。
+- 10 条中没有任何高驰 `labelId` 可直接匹配本地 `run_id`。FIT 导入用活动开始时间生成毫秒 ID，见 [`track.py:160`](../../../run_page/gpxtrackposter/track.py#L160) 和 [`track.py:366`](../../../run_page/gpxtrackposter/track.py#L366)。
+- 原 FIT 脚本只从活动列表提取 `labelId`、`sportType`，再下载活动文件，见 [`coros_sync.py:74`](../../../run_page/coros_sync.py#L74)。已经用现有高驰账号实测：网页活动列表的 `startTime` 是 Unix 秒；详情接口返回 `data.sportFeelInfo.sportNote` 和 `feelType`，12 月 6 日的备注与 MCP 返回一致。
 
 历史回填范围为 2026-01-01 至 2026-12-07。高驰共返回 136 条跑步，逐条查询详情，18 条有文字备注，已全部录入站点映射。17 条与本地活动精确匹配；12 月 6 日的活动尚未同步，入库并匹配后才会展示。
 
