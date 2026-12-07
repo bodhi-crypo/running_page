@@ -99,21 +99,17 @@ const RunTable = ({
     [runs]
   );
 
-  const handleClick = useCallback(
-    (key: string) => {
-      setRunIndex(-1);
-      setSortState((currentState) => {
-        const initialDirection = key === 'Date' ? 'ascending' : 'descending';
-        const nextDirection =
-          currentState?.key === key && currentState.direction === 'descending'
-            ? 'ascending'
-            : initialDirection;
+  const handleClick = (key: string) => {
+    setSortState((currentState) => {
+      const initialDirection = key === 'Date' ? 'ascending' : 'descending';
+      const nextDirection =
+        currentState?.key === key && currentState.direction === 'descending'
+          ? 'ascending'
+          : initialDirection;
 
-        return { key, direction: nextDirection };
-      });
-    },
-    [setRunIndex]
-  );
+      return { key, direction: nextDirection };
+    });
+  };
 
   return (
     <section className="pt-2">

@@ -32,6 +32,9 @@ jobs:
           # make sure the gpx_sync.py script is executable
           python run_page/gpx_sync.py
 
+      - name: Test COROS note sync
+        run: python -m unittest discover -s run_page -p test_coros_notes_sync.py
+
       - name: Check formatting (black)
         run: black . --diff --color && black . --check
 

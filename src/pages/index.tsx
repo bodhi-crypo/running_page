@@ -10,6 +10,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { Helmet } from 'react-helmet-async';
 import Layout from '@/components/Layout';
 import DashboardKpi from '@/components/DashboardKpi';
+import FieldNote, { getRunFeedback } from '@/components/FieldNote';
 import RunInsights from '@/components/RunInsights';
 import LocationStat from '@/components/LocationStat';
 import RunMap from '@/components/RunMap';
@@ -110,6 +111,11 @@ const Index = () => {
       sortDateFunc
     );
   }, [activities, currentFilter.item, currentFilter.func]);
+
+  const selectedFeedback =
+    singleRunId !== null && runs.some((run) => run.run_id === singleRunId)
+      ? getRunFeedback(singleRunId)
+      : undefined;
 
   const geoData = useMemo(() => {
     void themeChangeCounter;
@@ -424,6 +430,7 @@ const Index = () => {
               animationTrigger={animationTrigger}
             />
           </div>
+          {selectedFeedback && <FieldNote {...selectedFeedback} />}
         </div>
       </section>
 
