@@ -35,17 +35,10 @@ export interface Activity {
 }
 
 const titleForShow = (run: Activity): string => {
-  const date = run.start_date_local.slice(0, 11);
+  const date = run.start_date_local.slice(0, 10);
   const distance = (run.distance / M_TO_DIST).toFixed(2);
-  let name = 'Run';
-  if (run.name.slice(0, 7) === 'Running') {
-    name = 'run';
-  }
-  if (run.name) {
-    name = run.name;
-  }
-  return `${name} ${date} ${distance} ${DIST_UNIT} ${
-    !run.summary_polyline ? '(No map data for this run)' : ''
+  return `${run.name || 'Run'} · ${date} · ${distance} ${DIST_UNIT}${
+    !run.summary_polyline ? ' · No route data' : ''
   }`;
 };
 

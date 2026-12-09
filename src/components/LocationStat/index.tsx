@@ -1,8 +1,4 @@
 import YearStat from '@/components/YearStat';
-import {
-  CHINESE_LOCATION_INFO_MESSAGE_FIRST,
-  CHINESE_LOCATION_INFO_MESSAGE_SECOND,
-} from '@/utils/const';
 import CitiesStat from './CitiesStat';
 import LocationSummary from './LocationSummary';
 import PeriodStat from './PeriodStat';
@@ -28,13 +24,7 @@ const LocationStat = ({
       </h2>
     </div>
 
-    <p className="mb-5 text-sm leading-relaxed text-[var(--color-text-muted)]">
-      {CHINESE_LOCATION_INFO_MESSAGE_FIRST}。
-      <br />
-      {CHINESE_LOCATION_INFO_MESSAGE_SECOND}。
-    </p>
-
-    <div className="border-t border-[var(--color-border)] py-4">
+    <div className="pb-4">
       <LocationSummary />
       <CitiesStat onClick={changeCity} />
       <PeriodStat onClick={changeTitle} />

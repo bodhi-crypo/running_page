@@ -103,8 +103,21 @@ export const computeMonthlySeries = (
   year: string
 ): MonthlyPoint[] => {
   if (year !== 'Total') {
-    const months: MonthlyPoint[] = Array.from({ length: 12 }, (_, idx) => ({
-      label: `${idx + 1}月`,
+    const months: MonthlyPoint[] = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ].map((label) => ({
+      label,
       distance: 0,
       count: 0,
     }));
@@ -252,7 +265,7 @@ export const computePersonalRecords = (
   if (longestRun) {
     records.push({
       id: 'longest',
-      label: '最长单次',
+      label: 'Longest Run',
       value: (longestRun.distance / M_TO_DIST).toFixed(2),
       unit: DIST_UNIT,
       subtitle: longestRun.start_date_local.slice(0, 10),
@@ -264,7 +277,7 @@ export const computePersonalRecords = (
   if (fastestRun) {
     records.push({
       id: 'fastest',
-      label: '最快配速 (≥1K)',
+      label: 'Fastest Pace (1K+)',
       value: formatPace(fastestRun.average_speed),
       unit: `/${DIST_UNIT}`,
       subtitle: `${(fastestRun.distance / M_TO_DIST).toFixed(1)} ${DIST_UNIT} · ${fastestRun.start_date_local.slice(0, 10)}`,
@@ -276,7 +289,7 @@ export const computePersonalRecords = (
   if (best5kRun) {
     records.push({
       id: 'best5k',
-      label: '5K+ 最快均速',
+      label: 'Fastest Pace (5K+)',
       value: formatPace(best5kRun.average_speed),
       unit: `/${DIST_UNIT}`,
       subtitle: `${(best5kRun.distance / M_TO_DIST).toFixed(1)} ${DIST_UNIT} · ${best5kRun.start_date_local.slice(0, 10)}`,
@@ -288,7 +301,7 @@ export const computePersonalRecords = (
   if (best10kRun) {
     records.push({
       id: 'best10k',
-      label: '10K+ 最快均速',
+      label: 'Fastest Pace (10K+)',
       value: formatPace(best10kRun.average_speed),
       unit: `/${DIST_UNIT}`,
       subtitle: `${(best10kRun.distance / M_TO_DIST).toFixed(1)} ${DIST_UNIT} · ${best10kRun.start_date_local.slice(0, 10)}`,
@@ -300,10 +313,10 @@ export const computePersonalRecords = (
   if (bestMonthKey) {
     records.push({
       id: 'bestMonth',
-      label: '单月最高跑量',
+      label: 'Highest Monthly Distance',
       value: bestMonthDist.toFixed(1),
       unit: DIST_UNIT,
-      subtitle: `${bestMonthKey} · ${bestMonthCount} 次`,
+      subtitle: `${bestMonthKey} · ${bestMonthCount} ${bestMonthCount === 1 ? 'run' : 'runs'}`,
       accent: 'hr',
     });
   }
@@ -311,9 +324,9 @@ export const computePersonalRecords = (
   if (longestStreakRun && longestStreakRun.streak > 0) {
     records.push({
       id: 'streak',
-      label: '最长连续跑步',
+      label: 'Longest Streak',
       value: String(longestStreakRun.streak),
-      unit: '天',
+      unit: longestStreakRun.streak === 1 ? 'day' : 'days',
       subtitle: longestStreakRun.start_date_local.slice(0, 10),
       accent: 'amber',
       runId: longestStreakRun.run_id,

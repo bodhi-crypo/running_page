@@ -66,14 +66,13 @@ const RunInsights = ({
     [allActivities, prScope, runs]
   );
 
-  const tabs: { id: InsightTab; num: string; label: string }[] = [
+  const tabs: { id: InsightTab; label: string }[] = [
     {
       id: 'monthly',
-      num: '01',
-      label: year === 'Total' ? '近 12 月跑量' : `${year} 月度跑量`,
+      label: 'Monthly Distance',
     },
-    { id: 'paceHr', num: '02', label: '配速与心率' },
-    { id: 'pr', num: '03', label: '个人最佳 PR' },
+    { id: 'paceHr', label: 'Pace & HR' },
+    { id: 'pr', label: 'Personal Bests' },
   ];
 
   return (
@@ -89,7 +88,7 @@ const RunInsights = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -103,7 +102,6 @@ const RunInsights = ({
                       : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
-                  <span className="mr-1 opacity-60">{tab.num}/</span>
                   {tab.label}
                 </button>
               );

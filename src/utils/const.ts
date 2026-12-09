@@ -50,19 +50,6 @@ const RICH_TITLE = false;
 // IF you are outside China please make sure IS_CHINESE = false
 const IS_CHINESE = true;
 const USE_ANIMATION_FOR_GRID = false;
-const CHINESE_INFO_MESSAGE = (yearLength: number, year: string): string => {
-  const yearStr = year === 'Total' ? '所有' : ` ${year} `;
-  return `记录自己跑步 ${yearLength} 年了，下面列表展示的是${yearStr}的数据`;
-};
-const ENGLISH_INFO_MESSAGE = (yearLength: number, year: string): string =>
-  `Running Journey with ${yearLength} Years, the table shows year ${year} data`;
-
-// English is not supported for location info messages yet
-const CHINESE_LOCATION_INFO_MESSAGE_FIRST =
-  '跑过了一些地方，希望随着时间推移，点亮的地方越来越多';
-const CHINESE_LOCATION_INFO_MESSAGE_SECOND = '不要停下来，不要停下奔跑的脚步';
-
-const INFO_MESSAGE = IS_CHINESE ? CHINESE_INFO_MESSAGE : ENGLISH_INFO_MESSAGE;
 const FULL_MARATHON_RUN_TITLE = IS_CHINESE ? '全程马拉松' : 'Full Marathon';
 const HALF_MARATHON_RUN_TITLE = IS_CHINESE ? '半程马拉松' : 'Half Marathon';
 const MORNING_RUN_TITLE = IS_CHINESE ? '清晨跑步' : 'Morning Run';
@@ -79,27 +66,9 @@ const SKIING_TITLE = IS_CHINESE ? '滑雪' : 'Skiing';
 const WALKING_TITLE = IS_CHINESE ? '步行' : 'Walking';
 const SWIMMING_TITLE = IS_CHINESE ? '游泳' : 'Swimming';
 const ALL_TITLE = IS_CHINESE ? '所有' : 'All';
-const ACTIVITY_COUNT_TITLE = IS_CHINESE ? '活动次数' : 'Activity Count';
-const MAX_DISTANCE_TITLE = IS_CHINESE ? '最远距离' : 'Max Distance';
-const MAX_SPEED_TITLE = IS_CHINESE ? '最快速度' : 'Max Speed';
-const TOTAL_TIME_TITLE = IS_CHINESE ? '总时间' : 'Total Time';
-const AVERAGE_SPEED_TITLE = IS_CHINESE ? '平均速度' : 'Average Speed';
-const TOTAL_DISTANCE_TITLE = IS_CHINESE ? '总距离' : 'Total Distance';
-const AVERAGE_DISTANCE_TITLE = IS_CHINESE ? '平均距离' : 'Average Distance';
-const TOTAL_ELEVATION_GAIN_TITLE = IS_CHINESE
-  ? '总海拔爬升'
-  : 'Total Elevation Gain';
-const AVERAGE_HEART_RATE_TITLE = IS_CHINESE ? '平均心率' : 'Average Heart Rate';
-const YEARLY_TITLE = IS_CHINESE ? 'Year' : 'Yearly';
-const MONTHLY_TITLE = IS_CHINESE ? 'Month' : 'Monthly';
-const WEEKLY_TITLE = IS_CHINESE ? 'Week' : 'Weekly';
-const DAILY_TITLE = IS_CHINESE ? 'Day' : 'Daily';
-const LOCATION_TITLE = IS_CHINESE ? 'Location' : 'Location';
-const HOME_PAGE_TITLE = IS_CHINESE ? '首页' : 'Home';
-
-const LOADING_TEXT = IS_CHINESE ? '加载中...' : 'Loading...';
-const NO_ROUTE_DATA = IS_CHINESE ? '暂无路线数据' : 'No route data';
-const INVALID_ROUTE_DATA = IS_CHINESE ? '路线数据无效' : 'Invalid route data';
+const LOADING_TEXT = 'Loading…';
+const NO_ROUTE_DATA = 'No route data';
+const INVALID_ROUTE_DATA = 'Invalid route data';
 
 const ACTIVITY_TYPES = {
   RUN_GENERIC_TITLE,
@@ -123,31 +92,27 @@ const RUN_TITLES = {
   NIGHT_RUN_TITLE,
 };
 const ACTIVITY_TOTAL = {
-  ACTIVITY_COUNT_TITLE,
-  MAX_DISTANCE_TITLE,
-  MAX_SPEED_TITLE,
-  TOTAL_TIME_TITLE,
-  AVERAGE_SPEED_TITLE,
-  TOTAL_DISTANCE_TITLE,
-  AVERAGE_DISTANCE_TITLE,
-  TOTAL_ELEVATION_GAIN_TITLE,
-  AVERAGE_HEART_RATE_TITLE,
-  YEARLY_TITLE,
-  MONTHLY_TITLE,
-  WEEKLY_TITLE,
-  DAILY_TITLE,
-  LOCATION_TITLE,
+  ACTIVITY_COUNT_TITLE: 'Activities',
+  MAX_DISTANCE_TITLE: 'Longest Distance',
+  MAX_SPEED_TITLE: 'Fastest Pace',
+  TOTAL_TIME_TITLE: 'Total Time',
+  AVERAGE_SPEED_TITLE: 'Average Pace',
+  TOTAL_DISTANCE_TITLE: 'Total Distance',
+  AVERAGE_DISTANCE_TITLE: 'Average Distance',
+  TOTAL_ELEVATION_GAIN_TITLE: 'Elevation Gain',
+  AVERAGE_HEART_RATE_TITLE: 'Average Heart Rate',
+  YEARLY_TITLE: 'Year',
+  MONTHLY_TITLE: 'Month',
+  WEEKLY_TITLE: 'Week',
+  DAILY_TITLE: 'Day',
 };
 
 export {
-  CHINESE_LOCATION_INFO_MESSAGE_FIRST,
-  CHINESE_LOCATION_INFO_MESSAGE_SECOND,
   MAPBOX_TOKEN,
   MUNICIPALITY_CITIES_ARR,
   MAP_LAYER_LIST,
   IS_CHINESE,
   ROAD_LABEL_DISPLAY,
-  INFO_MESSAGE,
   RUN_TITLES,
   USE_ANIMATION_FOR_GRID,
   USE_DASH_LINE,
@@ -159,7 +124,6 @@ export {
   RICH_TITLE,
   ACTIVITY_TYPES,
   ACTIVITY_TOTAL,
-  HOME_PAGE_TITLE,
   LOADING_TEXT,
   NO_ROUTE_DATA,
   INVALID_ROUTE_DATA,

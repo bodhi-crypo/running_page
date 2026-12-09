@@ -99,15 +99,18 @@
   text-overflow: ellipsis;
 }
 
-.titleWithFeedback {
+.rowTitle {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.titleWithFeedback span {
+.titleButton {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
 }
 
 .noteMarker {
@@ -121,14 +124,66 @@
   cursor: pointer;
 }
 
-.noteMarker:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+.runTable button:focus-visible,
+.pagination button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
 
-.noteCell {
-  padding: 0 0.5rem;
+.detailsCell {
+  padding: 0.75rem 0.5rem;
   border-bottom: 1px solid var(--color-border);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1.25rem;
+  max-width: min(100%, calc(100vw - 3rem));
+}
+
+.mapButton,
+.pagination button {
+  border: 1px solid var(--color-border-strong);
+  padding: 0.4rem 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.mapButton {
+  margin-top: 0.5rem;
+  font-size: 0.68rem;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.pageButtons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.mapButton:hover,
+.pagination button:enabled:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.pagination button:disabled {
+  border-color: var(--color-border);
+  opacity: 0.6;
+  cursor: default;
 }
 
 .distanceCell {

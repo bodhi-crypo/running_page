@@ -11,10 +11,13 @@ import React, {
 import VirtualList from 'rc-virtual-list';
 import { useNavigate } from 'react-router-dom';
 import styles from './style.module.css';
-import { ACTIVITY_TOTAL, LOADING_TEXT } from '@/utils/const';
+import {
+  ACTIVITY_TOTAL,
+  LOADING_TEXT,
+  SHOW_ELEVATION_GAIN,
+} from '@/utils/const';
 import { totalStat, yearSummaryStats } from '@assets/index';
 import { loadSvgComponent } from '@/utils/svgUtils';
-import { SHOW_ELEVATION_GAIN, HOME_PAGE_TITLE } from '@/utils/const';
 import { DIST_UNIT, M_TO_DIST } from '@/utils/utils';
 import type { Activity } from '@/utils/utils';
 import useActivities from '@/hooks/useActivities';
@@ -907,13 +910,13 @@ const ActivityList: React.FC = () => {
     <div className={styles.activityList}>
       <div className={styles.filterContainer} ref={setFilterContainerRef}>
         <button className={styles.smallHomeButton} onClick={handleHomeClick}>
-          ← {HOME_PAGE_TITLE}
+          ← Home
         </button>
 
         <div
           className={styles.segmentedGroup}
           role="tablist"
-          aria-label="时间粒度"
+          aria-label="Time period"
         >
           {(
             [
@@ -942,7 +945,7 @@ const ActivityList: React.FC = () => {
         <select
           onChange={(e) => setSportType(e.target.value)}
           value={sportType}
-          aria-label="运动类型"
+          aria-label="Activity type"
         >
           {sportTypeOptions.map((type) => (
             <option
@@ -950,7 +953,11 @@ const ActivityList: React.FC = () => {
               value={type}
               disabled={interval === 'life' && type !== 'all'}
             >
-              {type}
+              {type === 'all'
+                ? 'All Activities'
+                : type
+                    .replace(/([a-z])([A-Z])/g, '$1 $2')
+                    .replace(/^[a-z]/, (letter) => letter.toUpperCase())}
             </option>
           ))}
         </select>
@@ -972,7 +979,7 @@ const ActivityList: React.FC = () => {
               </button>
             ))}
           </div>
-          <Suspense fallback={<div>Loading SVG...</div>}>
+          <Suspense fallback={<div>Loading chart…</div>}>
             {SelectedYearSvg ? (
               // Show Year Summary SVG when a year is selected
               <SelectedYearSvg className={styles.yearSummarySvg} />

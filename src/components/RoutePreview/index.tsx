@@ -87,7 +87,14 @@ const RoutePreview: React.FC<RoutePreviewProps> = ({
 
   return (
     <div className={`${styles.routePreview} ${className || ''}`}>
-      <svg width={svgWidth} height={svgHeight} className={styles.routeSvg}>
+      <svg
+        width={svgWidth}
+        height={svgHeight}
+        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+        className={styles.routeSvg}
+        role="img"
+        aria-label="Route preview"
+      >
         {/* Background */}
         <rect
           width={svgWidth}

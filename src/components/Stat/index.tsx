@@ -20,6 +20,7 @@ const Stat = ({
     onClick={onClick}
   >
     <span
+      lang={/\p{Script=Han}/u.test(String(value)) ? 'zh-CN' : undefined}
       className={`editorial-display text-[var(--color-text-primary)] tabular-nums ${
         citySize ? `text-${citySize}xl` : 'text-3xl sm:text-4xl'
       }`}

@@ -25,7 +25,10 @@ const FieldNote = ({ note, feeling }: RunFeedback) => (
       )}
     </div>
     {note?.trim() && (
-      <p className="mt-2 leading-relaxed wrap-anywhere whitespace-pre-wrap">
+      <p
+        lang={/\p{Script=Han}/u.test(note) ? 'zh-CN' : undefined}
+        className="mt-2 leading-relaxed wrap-anywhere whitespace-pre-wrap"
+      >
         {note}
       </p>
     )}

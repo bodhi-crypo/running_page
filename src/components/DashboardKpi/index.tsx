@@ -1,38 +1,27 @@
 import { useMemo } from 'react';
 import { Activity, DIST_UNIT, RunIds, intComma } from '@/utils/utils';
 import { computeKpiSummary } from '@/utils/runMetrics';
-import { INFO_MESSAGE } from '@/utils/const';
 
 interface DashboardKpiProps {
   runs: Activity[];
   scopeLabel: string;
-  yearCount: number;
-  selectedYear: string;
   locateActivity: (_runIds: RunIds) => void;
 }
 
 const DashboardKpi = ({
   runs,
   scopeLabel,
-  yearCount,
-  selectedYear,
   locateActivity,
 }: DashboardKpiProps) => {
   const kpi = useMemo(() => computeKpiSummary(runs), [runs]);
-  const infoText = useMemo(
-    () => INFO_MESSAGE(yearCount, selectedYear),
-    [yearCount, selectedYear]
-  );
 
   return (
     <div className="flex h-full flex-col justify-between py-7 lg:py-9 lg:pr-9">
       <div>
         <div className="editorial-kicker flex flex-wrap items-center gap-2 text-[var(--color-primary)]">
           <span className="inline-block h-2 w-2 bg-[var(--color-primary)]" />
-          <span>
-            {selectedYear === 'Total'
-              ? 'ALL-TIME ARCHIVE'
-              : `SEASON ${scopeLabel}`}
+          <span lang={/\p{Script=Han}/u.test(scopeLabel) ? 'zh-CN' : undefined}>
+            {scopeLabel}
           </span>
           <span className="text-[var(--color-text-muted)]">/</span>
           <span className="text-[var(--color-text-muted)]">
@@ -53,10 +42,6 @@ const DashboardKpi = ({
             AVG {kpi.avgDistance.toFixed(2)} {DIST_UNIT}/RUN
           </span>
         </div>
-
-        <p className="mt-5 max-w-md text-sm leading-relaxed text-[var(--color-text-muted)]">
-          {infoText}
-        </p>
       </div>
 
       <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-5 border-t border-[var(--color-border)] pt-6 sm:grid-cols-4">
