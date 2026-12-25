@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
 import useActivities from '@/hooks/useActivities';
 import type { Activity } from '@/utils/utils';
-import { formatPace, intComma } from '@/utils/utils';
+import { formatPace, intComma, isRunningActivity } from '@/utils/utils';
+import { computeMaxStreak } from '@/utils/runMetrics';
 import useHover from '@/hooks/useHover';
 import { yearStats, githubYearStats } from '@assets/index';
 import { loadSvgComponent } from '@/utils/svgUtils';
@@ -26,7 +27,7 @@ interface YearStatAccumulator {
   averageHeartRateTotal: number;
   heartRateNullCount: number;
   runCount: number;
-  streak: number;
+  runs: Activity[];
   totalDistance: number;
   totalElevationGain: number;
   totalMetersForPace: number;
@@ -47,7 +48,7 @@ const createAccumulator = (): YearStatAccumulator => ({
   averageHeartRateTotal: 0,
   heartRateNullCount: 0,
   runCount: 0,
-  streak: 0,
+  runs: [],
   totalDistance: 0,
   totalElevationGain: 0,
   totalMetersForPace: 0,
@@ -59,22 +60,19 @@ const addRunToAccumulator = (
   run: Activity
 ) => {
   accumulator.runCount += 1;
+  accumulator.runs.push(run);
   accumulator.totalDistance += run.distance || 0;
   accumulator.totalElevationGain += run.elevation_gain || 0;
 
-  if (run.average_speed) {
-    accumulator.totalMetersForPace += run.distance || 0;
-    accumulator.totalSecondsForPace += (run.distance || 0) / run.average_speed;
+  if (run.average_speed && run.average_speed > 0 && run.distance > 0) {
+    accumulator.totalMetersForPace += run.distance;
+    accumulator.totalSecondsForPace += run.distance / run.average_speed;
   }
 
-  if (run.average_heartrate) {
+  if (run.average_heartrate && run.average_heartrate > 0) {
     accumulator.averageHeartRateTotal += run.average_heartrate;
   } else {
     accumulator.heartRateNullCount += 1;
-  }
-
-  if (run.streak) {
-    accumulator.streak = Math.max(accumulator.streak, run.streak);
   }
 };
 
@@ -82,17 +80,22 @@ const finalizeYearStat = (
   accumulator: YearStatAccumulator
 ): YearStatSummary => {
   const heartRateCount = accumulator.runCount - accumulator.heartRateNullCount;
+  const { maxStreak } = computeMaxStreak(accumulator.runs);
 
   return {
-    averageHeartRate: (
-      accumulator.averageHeartRateTotal / heartRateCount
-    ).toFixed(0),
-    averagePace: formatPace(
-      accumulator.totalMetersForPace / accumulator.totalSecondsForPace
-    ),
-    hasHeartRate: accumulator.averageHeartRateTotal !== 0,
+    averageHeartRate:
+      heartRateCount > 0
+        ? (accumulator.averageHeartRateTotal / heartRateCount).toFixed(0)
+        : '--',
+    averagePace:
+      accumulator.totalSecondsForPace > 0
+        ? formatPace(
+            accumulator.totalMetersForPace / accumulator.totalSecondsForPace
+          )
+        : '--',
+    hasHeartRate: heartRateCount > 0,
     runCount: accumulator.runCount,
-    streak: accumulator.streak,
+    streak: maxStreak,
     totalDistance: parseFloat(
       (accumulator.totalDistance / M_TO_DIST).toFixed(1)
     ),
@@ -114,6 +117,7 @@ const getYearStatSummaries = (activityData: Activity[]) => {
     if (!accumulators.has(year)) {
       accumulators.set(year, createAccumulator());
     }
+    if (!isRunningActivity(run)) return;
     addRunToAccumulator(accumulators.get('Total')!, run);
     addRunToAccumulator(accumulators.get(year)!, run);
   });

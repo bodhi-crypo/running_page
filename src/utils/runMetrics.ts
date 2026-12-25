@@ -4,7 +4,58 @@ import {
   M_TO_DIST,
   convertMovingTime2Sec,
   formatPace,
+  isRunningActivity,
 } from '@/utils/utils';
+
+const DAY_MS = 86_400_000;
+
+const parseLocalDateUtcMs = (startDateLocal?: string): number | null => {
+  if (!startDateLocal || startDateLocal.length < 10) return null;
+  const year = Number(startDateLocal.slice(0, 4));
+  const month = Number(startDateLocal.slice(5, 7));
+  const day = Number(startDateLocal.slice(8, 10));
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day)
+  ) {
+    return null;
+  }
+  return Date.UTC(year, month - 1, day);
+};
+
+export const computeMaxStreak = (
+  runs: Activity[]
+): { maxStreak: number; endRun: Activity | null } => {
+  const byDate = new Map<number, Activity>();
+  for (const run of runs) {
+    const dayMs = parseLocalDateUtcMs(run.start_date_local);
+    if (dayMs === null) continue;
+    byDate.set(dayMs, run);
+  }
+
+  const sortedDays = Array.from(byDate.keys()).sort((a, b) => a - b);
+  let maxStreak = 0;
+  let currentStreak = 0;
+  let prevDay: number | null = null;
+  let endRun: Activity | null = null;
+
+  for (const dayMs of sortedDays) {
+    if (prevDay !== null && dayMs - prevDay === DAY_MS) {
+      currentStreak += 1;
+    } else {
+      currentStreak = 1;
+    }
+    prevDay = dayMs;
+
+    if (currentStreak > maxStreak) {
+      maxStreak = currentStreak;
+      endRun = byDate.get(dayMs) ?? null;
+    }
+  }
+
+  return { maxStreak, endRun };
+};
 
 export interface KpiSummary {
   totalDistance: number;
@@ -46,16 +97,16 @@ export interface PersonalRecordItem {
 }
 
 export const computeKpiSummary = (runs: Activity[]): KpiSummary => {
+  const runningRuns = runs.filter(isRunningActivity);
   let totalMeters = 0;
   let totalSeconds = 0;
   let totalMetersForPace = 0;
   let totalSecondsForPace = 0;
   let hrSum = 0;
   let hrCount = 0;
-  let maxStreak = 0;
   let longestRun: Activity | null = null;
 
-  for (const run of runs) {
+  for (const run of runningRuns) {
     const dist = run.distance || 0;
     totalMeters += dist;
     totalSeconds += convertMovingTime2Sec(run.moving_time);
@@ -70,17 +121,14 @@ export const computeKpiSummary = (runs: Activity[]): KpiSummary => {
       hrCount += 1;
     }
 
-    if (run.streak && run.streak > maxStreak) {
-      maxStreak = run.streak;
-    }
-
     if (!longestRun || dist > (longestRun.distance || 0)) {
       longestRun = run;
     }
   }
 
+  const { maxStreak } = computeMaxStreak(runningRuns);
   const totalDistance = totalMeters / M_TO_DIST;
-  const runCount = runs.length;
+  const runCount = runningRuns.length;
   const avgDistance = runCount > 0 ? totalDistance / runCount : 0;
   const avgSpeed =
     totalSecondsForPace > 0 ? totalMetersForPace / totalSecondsForPace : 0;
@@ -102,6 +150,7 @@ export const computeMonthlySeries = (
   runs: Activity[],
   year: string
 ): MonthlyPoint[] => {
+  const runningRuns = runs.filter(isRunningActivity);
   if (year !== 'Total') {
     const months: MonthlyPoint[] = [
       'Jan',
@@ -122,7 +171,7 @@ export const computeMonthlySeries = (
       count: 0,
     }));
 
-    for (const run of runs) {
+    for (const run of runningRuns) {
       const monthStr = run.start_date_local?.slice(5, 7);
       const monthIdx = Number(monthStr) - 1;
       if (monthIdx >= 0 && monthIdx < 12) {
@@ -139,7 +188,7 @@ export const computeMonthlySeries = (
 
   // Total view: aggregate by YYYY-MM and show the most recent 12 active months
   const byMonth = new Map<string, { distance: number; count: number }>();
-  for (const run of runs) {
+  for (const run of runningRuns) {
     const key = run.start_date_local?.slice(0, 7);
     if (!key) continue;
     const prev = byMonth.get(key) || { distance: 0, count: 0 };
@@ -165,6 +214,7 @@ export const computePaceHrSeries = (
   const valid = runs
     .filter(
       (r) =>
+        isRunningActivity(r) &&
         r.distance >= 500 &&
         r.average_speed &&
         r.average_speed > 0.5 &&
@@ -196,17 +246,17 @@ export const computePaceHrSeries = (
 export const computePersonalRecords = (
   activities: Activity[]
 ): PersonalRecordItem[] => {
-  if (!activities.length) return [];
+  const runningActivities = activities.filter(isRunningActivity);
+  if (!runningActivities.length) return [];
 
   let longestRun: Activity | null = null;
   let fastestRun: Activity | null = null;
   let best5kRun: Activity | null = null;
   let best10kRun: Activity | null = null;
-  let longestStreakRun: Activity | null = null;
 
   const monthlyTotals = new Map<string, { distance: number; count: number }>();
 
-  for (const run of activities) {
+  for (const run of runningActivities) {
     const dist = run.distance || 0;
     const speed = run.average_speed || 0;
 
@@ -233,13 +283,6 @@ export const computePersonalRecords = (
       }
     }
 
-    if (
-      run.streak &&
-      (!longestStreakRun || run.streak > (longestStreakRun.streak || 0))
-    ) {
-      longestStreakRun = run;
-    }
-
     const ym = run.start_date_local?.slice(0, 7);
     if (ym) {
       const prev = monthlyTotals.get(ym) || { distance: 0, count: 0 };
@@ -248,6 +291,9 @@ export const computePersonalRecords = (
       monthlyTotals.set(ym, prev);
     }
   }
+
+  const { maxStreak, endRun: longestStreakRun } =
+    computeMaxStreak(runningActivities);
 
   let bestMonthKey = '';
   let bestMonthDist = 0;
@@ -321,12 +367,12 @@ export const computePersonalRecords = (
     });
   }
 
-  if (longestStreakRun && longestStreakRun.streak > 0) {
+  if (longestStreakRun && maxStreak > 0) {
     records.push({
       id: 'streak',
       label: 'Longest Streak',
-      value: String(longestStreakRun.streak),
-      unit: longestStreakRun.streak === 1 ? 'day' : 'days',
+      value: String(maxStreak),
+      unit: maxStreak === 1 ? 'day' : 'days',
       subtitle: longestStreakRun.start_date_local.slice(0, 10),
       accent: 'amber',
       runId: longestStreakRun.run_id,

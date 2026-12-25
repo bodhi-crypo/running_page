@@ -185,6 +185,9 @@ const intComma = (x = '') => {
   return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 };
 
+const isRunningActivity = (activity: Activity): boolean =>
+  activity.type === 'Run' || activity.type === 'running';
+
 const getActivitySport = (act: Activity): string => {
   if (act.type === 'Run') {
     if (act.subtype === 'generic') {
@@ -307,4 +310,5 @@ export {
   sortDateFuncReverse,
   formatRunTime,
   convertMovingTime2Sec,
+  isRunningActivity,
 };
